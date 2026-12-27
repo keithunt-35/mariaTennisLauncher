@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'a179d929784dd97689e26ca7532ae20e9dabede6abedb4d431fb599a909f22e9'>;
+  StorageHashBase<'53bea9264b83b45f71d314948ce767608f5258e1c4ddb7c47f1b7bd26305637f'>;
 export type ExecutionHash =
-  ExecutionHashBase<'d9584a5b56031ad67e13f14c0bb7e7b6e39c6c18f52eb45f50fcd09f9ad25afc'>;
+  ExecutionHashBase<'82e5f9242fe93c70254dda9cc9d2e83d8a53efe0186b712f5c953b2a73493b3b'>;
 export type ProfileHash =
   ProfileHashBase<'920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7'>;
 
@@ -293,6 +293,12 @@ type ParameterizedOutputTypeFunctions = PgParameterizedOutputTypes;
 type FieldTypeOverrides = {
   readonly public: {
     readonly models: {
+      readonly Competitor: {
+        readonly kind: {
+          readonly output: 'individual' | 'team';
+          readonly input: 'individual' | 'team';
+        };
+      };
       readonly Event: {
         readonly drawFormat: {
           readonly output: 'round_robin' | 'single_elimination';
@@ -321,6 +327,12 @@ type FieldTypeOverrides = {
             'scoring' | 'standings' | 'ranking' | 'eligibility' | 'seeding' | 'scheduling';
         };
       };
+      readonly GuardianConsent: {
+        readonly status: {
+          readonly output: 'pending' | 'granted' | 'revoked';
+          readonly input: 'pending' | 'granted' | 'revoked';
+        };
+      };
       readonly IdempotencyRecord: {
         readonly status: {
           readonly output: 'processing' | 'completed' | 'failed';
@@ -337,6 +349,16 @@ type FieldTypeOverrides = {
         readonly status: {
           readonly output: 'pending' | 'processing' | 'processed' | 'failed';
           readonly input: 'pending' | 'processing' | 'processed' | 'failed';
+        };
+      };
+      readonly PlayerProfile: {
+        readonly gender: {
+          readonly output: 'male' | 'female' | 'non_binary' | 'undisclosed';
+          readonly input: 'male' | 'female' | 'non_binary' | 'undisclosed';
+        };
+        readonly playingHand: {
+          readonly output: 'left' | 'right';
+          readonly input: 'left' | 'right';
         };
       };
       readonly RuleSet: {
@@ -381,6 +403,12 @@ type FieldTypeOverrides = {
             | 'archived';
         };
       };
+      readonly UserPlayerLink: {
+        readonly status: {
+          readonly output: 'pending' | 'accepted' | 'rejected' | 'revoked';
+          readonly input: 'pending' | 'accepted' | 'rejected' | 'revoked';
+        };
+      };
     };
   };
 };
@@ -402,6 +430,12 @@ export type FieldInputTypes = FieldTypesFromDomain<
 >;
 type ColumnTypeOverrides = {
   readonly public: {
+    readonly competitor: {
+      readonly kind: {
+        readonly output: 'individual' | 'team';
+        readonly input: 'individual' | 'team';
+      };
+    };
     readonly event: {
       readonly draw_format: {
         readonly output: 'round_robin' | 'single_elimination';
@@ -436,6 +470,12 @@ type ColumnTypeOverrides = {
         readonly input: 'round_robin' | 'knockout';
       };
     };
+    readonly guardian_consent: {
+      readonly status: {
+        readonly output: 'pending' | 'granted' | 'revoked';
+        readonly input: 'pending' | 'granted' | 'revoked';
+      };
+    };
     readonly idempotency_record: {
       readonly status: {
         readonly output: 'processing' | 'completed' | 'failed';
@@ -452,6 +492,16 @@ type ColumnTypeOverrides = {
       readonly status: {
         readonly output: 'pending' | 'processing' | 'processed' | 'failed';
         readonly input: 'pending' | 'processing' | 'processed' | 'failed';
+      };
+    };
+    readonly player_profile: {
+      readonly gender: {
+        readonly output: 'male' | 'female' | 'non_binary' | 'undisclosed';
+        readonly input: 'male' | 'female' | 'non_binary' | 'undisclosed';
+      };
+      readonly playing_hand: {
+        readonly output: 'left' | 'right';
+        readonly input: 'left' | 'right';
       };
     };
     readonly rule_set: {
@@ -488,6 +538,12 @@ type ColumnTypeOverrides = {
           | 'completed'
           | 'cancelled'
           | 'archived';
+      };
+    };
+    readonly user_player_link: {
+      readonly status: {
+        readonly output: 'pending' | 'accepted' | 'rejected' | 'revoked';
+        readonly input: 'pending' | 'accepted' | 'rejected' | 'revoked';
       };
     };
   };
@@ -542,6 +598,31 @@ export namespace Models {
     organization: public_Organization;
     readonly [RelationKeys]?: 'actor' | 'organization';
   };
+  export type public_Club = {
+    createdAt: FieldOutputTypes['public']['Club']['createdAt'];
+    id: FieldOutputTypes['public']['Club']['id'];
+    isActive: FieldOutputTypes['public']['Club']['isActive'];
+    name: FieldOutputTypes['public']['Club']['name'];
+    normalizedName: FieldOutputTypes['public']['Club']['normalizedName'];
+    organizationId: FieldOutputTypes['public']['Club']['organizationId'];
+    updatedAt: FieldOutputTypes['public']['Club']['updatedAt'];
+    organization: public_Organization;
+    players: public_PlayerProfile[];
+    readonly [RelationKeys]?: 'organization' | 'players';
+  };
+  export type public_Competitor = {
+    createdAt: FieldOutputTypes['public']['Competitor']['createdAt'];
+    displayName: FieldOutputTypes['public']['Competitor']['displayName'];
+    id: FieldOutputTypes['public']['Competitor']['id'];
+    kind: FieldOutputTypes['public']['Competitor']['kind'];
+    organizationId: FieldOutputTypes['public']['Competitor']['organizationId'];
+    playerProfileId: FieldOutputTypes['public']['Competitor']['playerProfileId'];
+    updatedAt: FieldOutputTypes['public']['Competitor']['updatedAt'];
+    organization: public_Organization;
+    playerProfile: public_PlayerProfile | null;
+    rosterRevisions: public_RosterRevision[];
+    readonly [RelationKeys]?: 'organization' | 'playerProfile' | 'rosterRevisions';
+  };
   export type public_Event = {
     categoryId: FieldOutputTypes['public']['Event']['categoryId'];
     createdAt: FieldOutputTypes['public']['Event']['createdAt'];
@@ -586,6 +667,22 @@ export namespace Models {
     ruleRevision: public_RuleRevision;
     readonly [RelationKeys]?: 'event' | 'ruleRevision';
   };
+  export type public_GuardianConsent = {
+    createdAt: FieldOutputTypes['public']['GuardianConsent']['createdAt'];
+    grantedAt: FieldOutputTypes['public']['GuardianConsent']['grantedAt'];
+    guardianEmail: FieldOutputTypes['public']['GuardianConsent']['guardianEmail'];
+    guardianName: FieldOutputTypes['public']['GuardianConsent']['guardianName'];
+    guardianPhone: FieldOutputTypes['public']['GuardianConsent']['guardianPhone'];
+    id: FieldOutputTypes['public']['GuardianConsent']['id'];
+    organizationId: FieldOutputTypes['public']['GuardianConsent']['organizationId'];
+    playerProfileId: FieldOutputTypes['public']['GuardianConsent']['playerProfileId'];
+    revokedAt: FieldOutputTypes['public']['GuardianConsent']['revokedAt'];
+    status: FieldOutputTypes['public']['GuardianConsent']['status'];
+    updatedAt: FieldOutputTypes['public']['GuardianConsent']['updatedAt'];
+    organization: public_Organization;
+    playerProfile: public_PlayerProfile;
+    readonly [RelationKeys]?: 'organization' | 'playerProfile';
+  };
   export type public_IdempotencyRecord = {
     actorUserId: FieldOutputTypes['public']['IdempotencyRecord']['actorUserId'];
     commandType: FieldOutputTypes['public']['IdempotencyRecord']['commandType'];
@@ -629,22 +726,30 @@ export namespace Models {
     timezone: FieldOutputTypes['public']['Organization']['timezone'];
     updatedAt: FieldOutputTypes['public']['Organization']['updatedAt'];
     auditLogs: public_AuditLog[];
+    clubs: public_Club[];
+    competitors: public_Competitor[];
     eventCategories: public_EventCategory[];
+    guardianConsents: public_GuardianConsent[];
     idempotencyRecords: public_IdempotencyRecord[];
     inboxReceipts: public_InboxReceipt[];
     memberships: public_OrganizationMembership[];
     outboxEvents: public_OutboxEvent[];
+    playerProfiles: public_PlayerProfile[];
     roles: public_Role[];
     ruleSets: public_RuleSet[];
     settings: public_OrganizationSetting[];
     tournaments: public_Tournament[];
     readonly [RelationKeys]?:
       | 'auditLogs'
+      | 'clubs'
+      | 'competitors'
       | 'eventCategories'
+      | 'guardianConsents'
       | 'idempotencyRecords'
       | 'inboxReceipts'
       | 'memberships'
       | 'outboxEvents'
+      | 'playerProfiles'
       | 'roles'
       | 'ruleSets'
       | 'settings'
@@ -708,6 +813,41 @@ export namespace Models {
     roles: public_RolePermission[];
     readonly [RelationKeys]?: 'roles';
   };
+  export type public_PlayerProfile = {
+    biography: FieldOutputTypes['public']['PlayerProfile']['biography'];
+    clubId: FieldOutputTypes['public']['PlayerProfile']['clubId'];
+    countryCode: FieldOutputTypes['public']['PlayerProfile']['countryCode'];
+    createdAt: FieldOutputTypes['public']['PlayerProfile']['createdAt'];
+    dateOfBirth: FieldOutputTypes['public']['PlayerProfile']['dateOfBirth'];
+    email: FieldOutputTypes['public']['PlayerProfile']['email'];
+    emergencyContactName: FieldOutputTypes['public']['PlayerProfile']['emergencyContactName'];
+    emergencyContactPhone: FieldOutputTypes['public']['PlayerProfile']['emergencyContactPhone'];
+    firstName: FieldOutputTypes['public']['PlayerProfile']['firstName'];
+    gender: FieldOutputTypes['public']['PlayerProfile']['gender'];
+    id: FieldOutputTypes['public']['PlayerProfile']['id'];
+    isActive: FieldOutputTypes['public']['PlayerProfile']['isActive'];
+    isPublic: FieldOutputTypes['public']['PlayerProfile']['isPublic'];
+    lastName: FieldOutputTypes['public']['PlayerProfile']['lastName'];
+    normalizedEmail: FieldOutputTypes['public']['PlayerProfile']['normalizedEmail'];
+    organizationId: FieldOutputTypes['public']['PlayerProfile']['organizationId'];
+    phone: FieldOutputTypes['public']['PlayerProfile']['phone'];
+    photographPath: FieldOutputTypes['public']['PlayerProfile']['photographPath'];
+    playingHand: FieldOutputTypes['public']['PlayerProfile']['playingHand'];
+    updatedAt: FieldOutputTypes['public']['PlayerProfile']['updatedAt'];
+    club: public_Club | null;
+    competitorIdentities: public_Competitor[];
+    guardianConsents: public_GuardianConsent[];
+    organization: public_Organization;
+    rosterMemberships: public_RosterMember[];
+    userLinks: public_UserPlayerLink[];
+    readonly [RelationKeys]?:
+      | 'club'
+      | 'competitorIdentities'
+      | 'guardianConsents'
+      | 'organization'
+      | 'rosterMemberships'
+      | 'userLinks';
+  };
   export type public_Role = {
     code: FieldOutputTypes['public']['Role']['code'];
     createdAt: FieldOutputTypes['public']['Role']['createdAt'];
@@ -730,6 +870,27 @@ export namespace Models {
     permission: public_Permission;
     role: public_Role;
     readonly [RelationKeys]?: 'permission' | 'role';
+  };
+  export type public_RosterMember = {
+    createdAt: FieldOutputTypes['public']['RosterMember']['createdAt'];
+    organizationId: FieldOutputTypes['public']['RosterMember']['organizationId'];
+    playerProfileId: FieldOutputTypes['public']['RosterMember']['playerProfileId'];
+    position: FieldOutputTypes['public']['RosterMember']['position'];
+    rosterRevisionId: FieldOutputTypes['public']['RosterMember']['rosterRevisionId'];
+    playerProfile: public_PlayerProfile;
+    rosterRevision: public_RosterRevision;
+    readonly [RelationKeys]?: 'playerProfile' | 'rosterRevision';
+  };
+  export type public_RosterRevision = {
+    competitorId: FieldOutputTypes['public']['RosterRevision']['competitorId'];
+    confirmedAt: FieldOutputTypes['public']['RosterRevision']['confirmedAt'];
+    createdAt: FieldOutputTypes['public']['RosterRevision']['createdAt'];
+    id: FieldOutputTypes['public']['RosterRevision']['id'];
+    organizationId: FieldOutputTypes['public']['RosterRevision']['organizationId'];
+    version: FieldOutputTypes['public']['RosterRevision']['version'];
+    competitor: public_Competitor;
+    members: public_RosterMember[];
+    readonly [RelationKeys]?: 'competitor' | 'members';
   };
   export type public_RuleRevision = {
     configuration: FieldOutputTypes['public']['RuleRevision']['configuration'];
@@ -821,6 +982,7 @@ export namespace Models {
     idempotencyRecords: public_IdempotencyRecord[];
     memberships: public_OrganizationMembership[];
     passwordResets: public_PasswordResetToken[];
+    playerLinks: public_UserPlayerLink[];
     sessions: public_Session[];
     readonly [RelationKeys]?:
       | 'accounts'
@@ -828,7 +990,20 @@ export namespace Models {
       | 'idempotencyRecords'
       | 'memberships'
       | 'passwordResets'
+      | 'playerLinks'
       | 'sessions';
+  };
+  export type public_UserPlayerLink = {
+    createdAt: FieldOutputTypes['public']['UserPlayerLink']['createdAt'];
+    organizationId: FieldOutputTypes['public']['UserPlayerLink']['organizationId'];
+    playerProfileId: FieldOutputTypes['public']['UserPlayerLink']['playerProfileId'];
+    reviewedAt: FieldOutputTypes['public']['UserPlayerLink']['reviewedAt'];
+    status: FieldOutputTypes['public']['UserPlayerLink']['status'];
+    updatedAt: FieldOutputTypes['public']['UserPlayerLink']['updatedAt'];
+    userId: FieldOutputTypes['public']['UserPlayerLink']['userId'];
+    playerProfile: public_PlayerProfile;
+    user: public_User;
+    readonly [RelationKeys]?: 'playerProfile' | 'user';
   };
   export type public_VerificationToken = {
     createdAt: FieldOutputTypes['public']['VerificationToken']['createdAt'];
@@ -843,9 +1018,12 @@ export declare const models: {
   public: {
     Account: Models.public_Account;
     AuditLog: Models.public_AuditLog;
+    Club: Models.public_Club;
+    Competitor: Models.public_Competitor;
     Event: Models.public_Event;
     EventCategory: Models.public_EventCategory;
     EventRuleBinding: Models.public_EventRuleBinding;
+    GuardianConsent: Models.public_GuardianConsent;
     IdempotencyRecord: Models.public_IdempotencyRecord;
     InboxReceipt: Models.public_InboxReceipt;
     MembershipRole: Models.public_MembershipRole;
@@ -855,14 +1033,18 @@ export declare const models: {
     OutboxEvent: Models.public_OutboxEvent;
     PasswordResetToken: Models.public_PasswordResetToken;
     Permission: Models.public_Permission;
+    PlayerProfile: Models.public_PlayerProfile;
     Role: Models.public_Role;
     RolePermission: Models.public_RolePermission;
+    RosterMember: Models.public_RosterMember;
+    RosterRevision: Models.public_RosterRevision;
     RuleRevision: Models.public_RuleRevision;
     RuleSet: Models.public_RuleSet;
     Session: Models.public_Session;
     Stage: Models.public_Stage;
     Tournament: Models.public_Tournament;
     User: Models.public_User;
+    UserPlayerLink: Models.public_UserPlayerLink;
     VerificationToken: Models.public_VerificationToken;
   };
 };
@@ -1273,6 +1455,172 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly club: {
+              columns: {
+                readonly created_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly is_active: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
+                  readonly many: false;
+                };
+                readonly name: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly normalized_name: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly organization_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly updated_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['organization_id', 'id'] };
+              uniques: readonly [
+                { readonly columns: readonly ['organization_id', 'normalized_name'] },
+              ];
+              indexes: readonly [
+                {
+                  readonly name: 'club_organization_id_idx_1a5cd3f5';
+                  readonly prefix: 'club_organization_id_idx';
+                  readonly columns: readonly ['organization_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'club';
+                    readonly columns: readonly ['organization_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'organization';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly competitor: {
+              columns: {
+                readonly created_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly display_name: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly kind: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly organization_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly player_profile_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly updated_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['organization_id', 'id'] };
+              uniques: readonly [
+                { readonly columns: readonly ['organization_id', 'player_profile_id'] },
+              ];
+              indexes: readonly [
+                {
+                  readonly name: 'competitor_organization_id_idx_1a5cd3f5';
+                  readonly prefix: 'competitor_organization_id_idx';
+                  readonly columns: readonly ['organization_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'competitor';
+                    readonly columns: readonly ['organization_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'organization';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'competitor';
+                    readonly columns: readonly ['organization_id', 'player_profile_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'player_profile';
+                    readonly columns: readonly ['organization_id', 'id'];
+                  };
+                },
+              ];
+            };
             readonly event: {
               columns: {
                 readonly category_id: {
@@ -1665,6 +2013,132 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'event';
+                    readonly columns: readonly ['organization_id', 'id'];
+                  };
+                },
+              ];
+            };
+            readonly guardian_consent: {
+              columns: {
+                readonly created_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly granted_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly guardian_email: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly guardian_name: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly guardian_phone: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly organization_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly player_profile_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly revoked_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'pending'>;
+                  };
+                  readonly many: false;
+                };
+                readonly updated_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['organization_id', 'id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'guardian_consent_organization_id_idx_1a5cd3f5';
+                  readonly prefix: 'guardian_consent_organization_id_idx';
+                  readonly columns: readonly ['organization_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'guardian_consent_organization_id_player_profile_id_idx_98b267b7';
+                  readonly prefix: 'guardian_consent_organization_id_player_profile_id_idx';
+                  readonly columns: readonly ['organization_id', 'player_profile_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'guardian_player_status_idx';
+                  readonly columns: readonly ['organization_id', 'player_profile_id', 'status'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'guardian_consent';
+                    readonly columns: readonly ['organization_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'organization';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'guardian_consent';
+                    readonly columns: readonly ['organization_id', 'player_profile_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'player_profile';
                     readonly columns: readonly ['organization_id', 'id'];
                   };
                 },
@@ -2399,6 +2873,190 @@ type ContractBase = Omit<
               indexes: readonly [];
               foreignKeys: readonly [];
             };
+            readonly player_profile: {
+              columns: {
+                readonly biography: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly club_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly country_code: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly created_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly date_of_birth: {
+                  readonly dataType: 'pg/date';
+                  readonly codecId: 'pg/date-string@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly email: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly emergency_contact_name: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly emergency_contact_phone: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly first_name: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly gender: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly is_active: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
+                  readonly many: false;
+                };
+                readonly is_public: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                  readonly many: false;
+                };
+                readonly last_name: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly normalized_email: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly organization_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly phone: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly photograph_path: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly playing_hand: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly updated_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['organization_id', 'id'] };
+              uniques: readonly [
+                { readonly columns: readonly ['organization_id', 'normalized_email'] },
+              ];
+              indexes: readonly [
+                {
+                  readonly name: 'player_name_idx';
+                  readonly columns: readonly ['organization_id', 'last_name', 'first_name'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'player_profile_organization_id_club_id_idx_651df98c';
+                  readonly prefix: 'player_profile_organization_id_club_id_idx';
+                  readonly columns: readonly ['organization_id', 'club_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'player_profile_organization_id_idx_1a5cd3f5';
+                  readonly prefix: 'player_profile_organization_id_idx';
+                  readonly columns: readonly ['organization_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'player_profile';
+                    readonly columns: readonly ['organization_id', 'club_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'club';
+                    readonly columns: readonly ['organization_id', 'id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'player_profile';
+                    readonly columns: readonly ['organization_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'organization';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly role: {
               columns: {
                 readonly code: {
@@ -2552,6 +3210,163 @@ type ContractBase = Omit<
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'permission';
                     readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly roster_member: {
+              columns: {
+                readonly created_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly organization_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly player_profile_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly position: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly roster_revision_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: {
+                readonly columns: readonly [
+                  'organization_id',
+                  'roster_revision_id',
+                  'player_profile_id',
+                ];
+              };
+              uniques: readonly [
+                {
+                  readonly columns: readonly ['organization_id', 'roster_revision_id', 'position'];
+                },
+              ];
+              indexes: readonly [
+                {
+                  readonly name: 'roster_member_organization_id_player_profile_id_idx_98b267b7';
+                  readonly prefix: 'roster_member_organization_id_player_profile_id_idx';
+                  readonly columns: readonly ['organization_id', 'player_profile_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'roster_member_organization_id_roster_revision_id_idx_4f3b9f2c';
+                  readonly prefix: 'roster_member_organization_id_roster_revision_id_idx';
+                  readonly columns: readonly ['organization_id', 'roster_revision_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'roster_member';
+                    readonly columns: readonly ['organization_id', 'player_profile_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'player_profile';
+                    readonly columns: readonly ['organization_id', 'id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'roster_member';
+                    readonly columns: readonly ['organization_id', 'roster_revision_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'roster_revision';
+                    readonly columns: readonly ['organization_id', 'id'];
+                  };
+                },
+              ];
+            };
+            readonly roster_revision: {
+              columns: {
+                readonly competitor_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly confirmed_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly created_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly organization_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly version: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['organization_id', 'id'] };
+              uniques: readonly [
+                { readonly columns: readonly ['organization_id', 'competitor_id', 'version'] },
+              ];
+              indexes: readonly [
+                {
+                  readonly name: 'roster_revision_organization_id_competitor_id_idx_07be5bd1';
+                  readonly prefix: 'roster_revision_organization_id_competitor_id_idx';
+                  readonly columns: readonly ['organization_id', 'competitor_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'roster_revision';
+                    readonly columns: readonly ['organization_id', 'competitor_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'competitor';
+                    readonly columns: readonly ['organization_id', 'id'];
                   };
                 },
               ];
@@ -2916,6 +3731,101 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly user_player_link: {
+              columns: {
+                readonly created_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly organization_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly player_profile_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly reviewed_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'pending'>;
+                  };
+                  readonly many: false;
+                };
+                readonly updated_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly user_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: {
+                readonly columns: readonly ['organization_id', 'user_id', 'player_profile_id'];
+              };
+              uniques: readonly [
+                { readonly columns: readonly ['organization_id', 'player_profile_id'] },
+                { readonly columns: readonly ['organization_id', 'user_id'] },
+              ];
+              indexes: readonly [
+                {
+                  readonly name: 'user_player_link_user_id_idx_6c952402';
+                  readonly prefix: 'user_player_link_user_id_idx';
+                  readonly columns: readonly ['user_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'user_player_link';
+                    readonly columns: readonly ['user_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'app_user';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'user_player_link';
+                    readonly columns: readonly ['organization_id', 'player_profile_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'player_profile';
+                    readonly columns: readonly ['organization_id', 'id'];
+                  };
+                },
+              ];
+            };
             readonly verification_token: {
               columns: {
                 readonly created_at: {
@@ -2953,6 +3863,10 @@ type ContractBase = Omit<
             };
           };
           readonly valueSet: {
+            readonly CompetitorKind: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['individual', 'team'];
+            };
             readonly DrawFormat: {
               readonly kind: 'valueSet';
               readonly values: readonly ['round_robin', 'single_elimination'];
@@ -2972,6 +3886,14 @@ type ContractBase = Omit<
               readonly kind: 'valueSet';
               readonly values: readonly ['singles', 'doubles', 'mixed_doubles'];
             };
+            readonly Gender: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['male', 'female', 'non_binary', 'undisclosed'];
+            };
+            readonly GuardianConsentStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['pending', 'granted', 'revoked'];
+            };
             readonly IdempotencyStatus: {
               readonly kind: 'valueSet';
               readonly values: readonly ['processing', 'completed', 'failed'];
@@ -2983,6 +3905,14 @@ type ContractBase = Omit<
             readonly OutboxStatus: {
               readonly kind: 'valueSet';
               readonly values: readonly ['pending', 'processing', 'processed', 'failed'];
+            };
+            readonly PlayingHand: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['left', 'right'];
+            };
+            readonly ProfileLinkStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['pending', 'accepted', 'rejected', 'revoked'];
             };
             readonly PublicationStatus: {
               readonly kind: 'valueSet';
@@ -3049,6 +3979,11 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'Session';
     };
+    readonly club: { readonly namespace: 'public' & NamespaceId; readonly model: 'Club' };
+    readonly competitor: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'Competitor';
+    };
     readonly event: { readonly namespace: 'public' & NamespaceId; readonly model: 'Event' };
     readonly event_category: {
       readonly namespace: 'public' & NamespaceId;
@@ -3059,6 +3994,10 @@ type ContractBase = Omit<
       readonly model: 'EventRuleBinding';
     };
     readonly event_stage: { readonly namespace: 'public' & NamespaceId; readonly model: 'Stage' };
+    readonly guardian_consent: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'GuardianConsent';
+    };
     readonly idempotency_record: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'IdempotencyRecord';
@@ -3095,10 +4034,22 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'Permission';
     };
+    readonly player_profile: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'PlayerProfile';
+    };
     readonly role: { readonly namespace: 'public' & NamespaceId; readonly model: 'Role' };
     readonly role_permission: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'RolePermission';
+    };
+    readonly roster_member: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'RosterMember';
+    };
+    readonly roster_revision: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'RosterRevision';
     };
     readonly rule_revision: {
       readonly namespace: 'public' & NamespaceId;
@@ -3108,6 +4059,10 @@ type ContractBase = Omit<
     readonly tournament: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'Tournament';
+    };
+    readonly user_player_link: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'UserPlayerLink';
     };
     readonly verification_token: {
       readonly namespace: 'public' & NamespaceId;
@@ -3306,6 +4261,174 @@ type ContractBase = Omit<
                 readonly reason: { readonly column: 'reason' };
                 readonly resourceId: { readonly column: 'resource_id' };
                 readonly resourceType: { readonly column: 'resource_type' };
+              };
+            };
+          };
+          readonly Club: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly isActive: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly name: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly normalizedName: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly organizationId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: {
+              readonly organization: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Organization';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['organizationId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly players: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PlayerProfile';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['organizationId', 'id'];
+                  readonly targetFields: readonly ['organizationId', 'clubId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'club';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'created_at' };
+                readonly id: { readonly column: 'id' };
+                readonly isActive: { readonly column: 'is_active' };
+                readonly name: { readonly column: 'name' };
+                readonly normalizedName: { readonly column: 'normalized_name' };
+                readonly organizationId: { readonly column: 'organization_id' };
+                readonly updatedAt: { readonly column: 'updated_at' };
+              };
+            };
+          };
+          readonly Competitor: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly displayName: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly kind: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly organizationId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly playerProfileId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: {
+              readonly organization: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Organization';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['organizationId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly playerProfile: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PlayerProfile';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['organizationId', 'playerProfileId'];
+                  readonly targetFields: readonly ['organizationId', 'id'];
+                };
+              };
+              readonly rosterRevisions: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'RosterRevision';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['organizationId', 'id'];
+                  readonly targetFields: readonly ['organizationId', 'competitorId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'competitor';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'created_at' };
+                readonly displayName: { readonly column: 'display_name' };
+                readonly id: { readonly column: 'id' };
+                readonly kind: { readonly column: 'kind' };
+                readonly organizationId: { readonly column: 'organization_id' };
+                readonly playerProfileId: { readonly column: 'player_profile_id' };
+                readonly updatedAt: { readonly column: 'updated_at' };
               };
             };
           };
@@ -3593,6 +4716,113 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly GuardianConsent: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly grantedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly guardianEmail: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly guardianName: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly guardianPhone: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly organizationId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly playerProfileId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly revokedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: {
+              readonly organization: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Organization';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['organizationId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly playerProfile: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PlayerProfile';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['organizationId', 'playerProfileId'];
+                  readonly targetFields: readonly ['organizationId', 'id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'guardian_consent';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'created_at' };
+                readonly grantedAt: { readonly column: 'granted_at' };
+                readonly guardianEmail: { readonly column: 'guardian_email' };
+                readonly guardianName: { readonly column: 'guardian_name' };
+                readonly guardianPhone: { readonly column: 'guardian_phone' };
+                readonly id: { readonly column: 'id' };
+                readonly organizationId: { readonly column: 'organization_id' };
+                readonly playerProfileId: { readonly column: 'player_profile_id' };
+                readonly revokedAt: { readonly column: 'revoked_at' };
+                readonly status: { readonly column: 'status' };
+                readonly updatedAt: { readonly column: 'updated_at' };
+              };
+            };
+          };
           readonly IdempotencyRecord: {
             readonly fields: {
               readonly actorUserId: {
@@ -3853,10 +5083,40 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['organizationId'];
                 };
               };
+              readonly clubs: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Club' };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['organizationId'];
+                };
+              };
+              readonly competitors: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Competitor';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['organizationId'];
+                };
+              };
               readonly eventCategories: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
                   readonly model: 'EventCategory';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['organizationId'];
+                };
+              };
+              readonly guardianConsents: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'GuardianConsent';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
@@ -3901,6 +5161,17 @@ type ContractBase = Omit<
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
                   readonly model: 'OutboxEvent';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['organizationId'];
+                };
+              };
+              readonly playerProfiles: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PlayerProfile';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
@@ -4329,6 +5600,191 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly PlayerProfile: {
+            readonly fields: {
+              readonly biography: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly clubId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly countryCode: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly dateOfBirth: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/date-string@1' };
+              };
+              readonly email: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly emergencyContactName: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly emergencyContactPhone: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly firstName: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly gender: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly isActive: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly isPublic: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly lastName: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly normalizedEmail: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly organizationId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly phone: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly photographPath: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly playingHand: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: {
+              readonly club: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Club' };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['organizationId', 'clubId'];
+                  readonly targetFields: readonly ['organizationId', 'id'];
+                };
+              };
+              readonly competitorIdentities: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Competitor';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['organizationId', 'id'];
+                  readonly targetFields: readonly ['organizationId', 'playerProfileId'];
+                };
+              };
+              readonly guardianConsents: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'GuardianConsent';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['organizationId', 'id'];
+                  readonly targetFields: readonly ['organizationId', 'playerProfileId'];
+                };
+              };
+              readonly organization: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Organization';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['organizationId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly rosterMemberships: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'RosterMember';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['organizationId', 'id'];
+                  readonly targetFields: readonly ['organizationId', 'playerProfileId'];
+                };
+              };
+              readonly userLinks: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'UserPlayerLink';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['organizationId', 'id'];
+                  readonly targetFields: readonly ['organizationId', 'playerProfileId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'player_profile';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly biography: { readonly column: 'biography' };
+                readonly clubId: { readonly column: 'club_id' };
+                readonly countryCode: { readonly column: 'country_code' };
+                readonly createdAt: { readonly column: 'created_at' };
+                readonly dateOfBirth: { readonly column: 'date_of_birth' };
+                readonly email: { readonly column: 'email' };
+                readonly emergencyContactName: { readonly column: 'emergency_contact_name' };
+                readonly emergencyContactPhone: { readonly column: 'emergency_contact_phone' };
+                readonly firstName: { readonly column: 'first_name' };
+                readonly gender: { readonly column: 'gender' };
+                readonly id: { readonly column: 'id' };
+                readonly isActive: { readonly column: 'is_active' };
+                readonly isPublic: { readonly column: 'is_public' };
+                readonly lastName: { readonly column: 'last_name' };
+                readonly normalizedEmail: { readonly column: 'normalized_email' };
+                readonly organizationId: { readonly column: 'organization_id' };
+                readonly phone: { readonly column: 'phone' };
+                readonly photographPath: { readonly column: 'photograph_path' };
+                readonly playingHand: { readonly column: 'playing_hand' };
+                readonly updatedAt: { readonly column: 'updated_at' };
+              };
+            };
+          };
           readonly Role: {
             readonly fields: {
               readonly code: {
@@ -4477,6 +5933,144 @@ type ContractBase = Omit<
                 readonly organizationId: { readonly column: 'organization_id' };
                 readonly permissionId: { readonly column: 'permission_id' };
                 readonly roleId: { readonly column: 'role_id' };
+              };
+            };
+          };
+          readonly RosterMember: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly organizationId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly playerProfileId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly position: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly rosterRevisionId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+            };
+            readonly relations: {
+              readonly playerProfile: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PlayerProfile';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['organizationId', 'playerProfileId'];
+                  readonly targetFields: readonly ['organizationId', 'id'];
+                };
+              };
+              readonly rosterRevision: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'RosterRevision';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['organizationId', 'rosterRevisionId'];
+                  readonly targetFields: readonly ['organizationId', 'id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'roster_member';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'created_at' };
+                readonly organizationId: { readonly column: 'organization_id' };
+                readonly playerProfileId: { readonly column: 'player_profile_id' };
+                readonly position: { readonly column: 'position' };
+                readonly rosterRevisionId: { readonly column: 'roster_revision_id' };
+              };
+            };
+          };
+          readonly RosterRevision: {
+            readonly fields: {
+              readonly competitorId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly confirmedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly organizationId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly version: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly competitor: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Competitor';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['organizationId', 'competitorId'];
+                  readonly targetFields: readonly ['organizationId', 'id'];
+                };
+              };
+              readonly members: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'RosterMember';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['organizationId', 'id'];
+                  readonly targetFields: readonly ['organizationId', 'rosterRevisionId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'roster_revision';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly competitorId: { readonly column: 'competitor_id' };
+                readonly confirmedAt: { readonly column: 'confirmed_at' };
+                readonly createdAt: { readonly column: 'created_at' };
+                readonly id: { readonly column: 'id' };
+                readonly organizationId: { readonly column: 'organization_id' };
+                readonly version: { readonly column: 'version' };
               };
             };
           };
@@ -5060,6 +6654,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['userId'];
                 };
               };
+              readonly playerLinks: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'UserPlayerLink';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
               readonly sessions: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -5086,6 +6691,86 @@ type ContractBase = Omit<
                 readonly normalizedEmail: { readonly column: 'normalized_email' };
                 readonly passwordHash: { readonly column: 'password_hash' };
                 readonly updatedAt: { readonly column: 'updated_at' };
+              };
+            };
+          };
+          readonly UserPlayerLink: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly organizationId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly playerProfileId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly reviewedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+            };
+            readonly relations: {
+              readonly playerProfile: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PlayerProfile';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['organizationId', 'playerProfileId'];
+                  readonly targetFields: readonly ['organizationId', 'id'];
+                };
+              };
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'user_player_link';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'created_at' };
+                readonly organizationId: { readonly column: 'organization_id' };
+                readonly playerProfileId: { readonly column: 'player_profile_id' };
+                readonly reviewedAt: { readonly column: 'reviewed_at' };
+                readonly status: { readonly column: 'status' };
+                readonly updatedAt: { readonly column: 'updated_at' };
+                readonly userId: { readonly column: 'user_id' };
               };
             };
           };
@@ -5130,6 +6815,13 @@ type ContractBase = Omit<
           };
         };
         readonly enum: {
+          readonly CompetitorKind: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'Individual'; readonly value: 'individual' },
+              { readonly name: 'Team'; readonly value: 'team' },
+            ];
+          };
           readonly DrawFormat: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
@@ -5156,6 +6848,23 @@ type ContractBase = Omit<
               { readonly name: 'MixedDoubles'; readonly value: 'mixed_doubles' },
             ];
           };
+          readonly Gender: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'Male'; readonly value: 'male' },
+              { readonly name: 'Female'; readonly value: 'female' },
+              { readonly name: 'NonBinary'; readonly value: 'non_binary' },
+              { readonly name: 'Undisclosed'; readonly value: 'undisclosed' },
+            ];
+          };
+          readonly GuardianConsentStatus: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'Pending'; readonly value: 'pending' },
+              { readonly name: 'Granted'; readonly value: 'granted' },
+              { readonly name: 'Revoked'; readonly value: 'revoked' },
+            ];
+          };
           readonly IdempotencyStatus: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
@@ -5180,6 +6889,22 @@ type ContractBase = Omit<
               { readonly name: 'Processing'; readonly value: 'processing' },
               { readonly name: 'Processed'; readonly value: 'processed' },
               { readonly name: 'Failed'; readonly value: 'failed' },
+            ];
+          };
+          readonly PlayingHand: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'Left'; readonly value: 'left' },
+              { readonly name: 'Right'; readonly value: 'right' },
+            ];
+          };
+          readonly ProfileLinkStatus: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'Pending'; readonly value: 'pending' },
+              { readonly name: 'Accepted'; readonly value: 'accepted' },
+              { readonly name: 'Rejected'; readonly value: 'rejected' },
+              { readonly name: 'Revoked'; readonly value: 'revoked' },
             ];
           };
           readonly PublicationStatus: {
@@ -5236,6 +6961,10 @@ type ContractBase = Omit<
           };
         };
         readonly enumMemberTypes?: {
+          readonly CompetitorKind: readonly [
+            { readonly name: 'Individual'; readonly value: 'individual' },
+            { readonly name: 'Team'; readonly value: 'team' },
+          ];
           readonly DrawFormat: readonly [
             { readonly name: 'RoundRobin'; readonly value: 'round_robin' },
             { readonly name: 'SingleElimination'; readonly value: 'single_elimination' },
@@ -5253,6 +6982,17 @@ type ContractBase = Omit<
             { readonly name: 'Doubles'; readonly value: 'doubles' },
             { readonly name: 'MixedDoubles'; readonly value: 'mixed_doubles' },
           ];
+          readonly Gender: readonly [
+            { readonly name: 'Male'; readonly value: 'male' },
+            { readonly name: 'Female'; readonly value: 'female' },
+            { readonly name: 'NonBinary'; readonly value: 'non_binary' },
+            { readonly name: 'Undisclosed'; readonly value: 'undisclosed' },
+          ];
+          readonly GuardianConsentStatus: readonly [
+            { readonly name: 'Pending'; readonly value: 'pending' },
+            { readonly name: 'Granted'; readonly value: 'granted' },
+            { readonly name: 'Revoked'; readonly value: 'revoked' },
+          ];
           readonly IdempotencyStatus: readonly [
             { readonly name: 'Processing'; readonly value: 'processing' },
             { readonly name: 'Completed'; readonly value: 'completed' },
@@ -5269,6 +7009,16 @@ type ContractBase = Omit<
             { readonly name: 'Processing'; readonly value: 'processing' },
             { readonly name: 'Processed'; readonly value: 'processed' },
             { readonly name: 'Failed'; readonly value: 'failed' },
+          ];
+          readonly PlayingHand: readonly [
+            { readonly name: 'Left'; readonly value: 'left' },
+            { readonly name: 'Right'; readonly value: 'right' },
+          ];
+          readonly ProfileLinkStatus: readonly [
+            { readonly name: 'Pending'; readonly value: 'pending' },
+            { readonly name: 'Accepted'; readonly value: 'accepted' },
+            { readonly name: 'Rejected'; readonly value: 'rejected' },
+            { readonly name: 'Revoked'; readonly value: 'revoked' },
           ];
           readonly PublicationStatus: readonly [
             { readonly name: 'Private'; readonly value: 'private' },
@@ -5479,6 +7229,80 @@ type ContractBase = Omit<
             readonly params: { readonly precision: 3 };
           };
           readonly ref: {
+            readonly entry: 'club';
+            readonly field: 'created_at';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'club';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'club';
+            readonly field: 'updated_at';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'competitor';
+            readonly field: 'created_at';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'competitor';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'competitor';
+            readonly field: 'updated_at';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
             readonly entry: 'event';
             readonly field: 'created_at';
             readonly namespace: 'public';
@@ -5591,6 +7415,43 @@ type ContractBase = Omit<
           };
           readonly ref: {
             readonly entry: 'event_stage';
+            readonly field: 'updated_at';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'guardian_consent';
+            readonly field: 'created_at';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'guardian_consent';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'guardian_consent';
             readonly field: 'updated_at';
             readonly namespace: 'public';
           };
@@ -5842,6 +7703,43 @@ type ContractBase = Omit<
             readonly params: { readonly precision: 3 };
           };
           readonly ref: {
+            readonly entry: 'player_profile';
+            readonly field: 'created_at';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'player_profile';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'player_profile';
+            readonly field: 'updated_at';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
             readonly entry: 'role';
             readonly field: 'created_at';
             readonly namespace: 'public';
@@ -5891,6 +7789,38 @@ type ContractBase = Omit<
             readonly params: { readonly precision: 3 };
           };
           readonly ref: {
+            readonly entry: 'roster_member';
+            readonly field: 'created_at';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'roster_revision';
+            readonly field: 'created_at';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'roster_revision';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
             readonly entry: 'rule_revision';
             readonly field: 'created_at';
             readonly namespace: 'public';
@@ -5974,6 +7904,35 @@ type ContractBase = Omit<
           };
           readonly ref: {
             readonly entry: 'tournament';
+            readonly field: 'updated_at';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'user_player_link';
+            readonly field: 'created_at';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'user_player_link';
             readonly field: 'updated_at';
             readonly namespace: 'public';
           };

@@ -95,7 +95,7 @@ Demonstrate registration, login, protected navigation, permission denial by dire
 
 ### Tasks
 
-- [ ] **P2-001:** Add player, club, privacy, guardian-consent, user-player-link, competitor, roster-revision, and roster-member schema.
+- [x] **P2-001:** Add player, club, privacy, guardian-consent, user-player-link, competitor, roster-revision, and roster-member schema.
 - [ ] **P2-002:** Implement public profile completion and self-service profile editing with privacy controls.
 - [ ] **P2-003:** Implement admin player create/search/filter/edit/activate/deactivate and duplicate review.
 - [ ] **P2-004:** Implement secure claim/link workflow for offline profiles.

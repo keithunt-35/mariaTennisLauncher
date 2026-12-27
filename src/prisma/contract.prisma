@@ -87,6 +87,36 @@ enum IdempotencyStatus {
   Failed     = "failed"
 }
 
+enum Gender {
+  Male      = "male"
+  Female    = "female"
+  NonBinary = "non_binary"
+  Undisclosed = "undisclosed"
+}
+
+enum PlayingHand {
+  Left  = "left"
+  Right = "right"
+}
+
+enum ProfileLinkStatus {
+  Pending  = "pending"
+  Accepted = "accepted"
+  Rejected = "rejected"
+  Revoked  = "revoked"
+}
+
+enum GuardianConsentStatus {
+  Pending = "pending"
+  Granted = "granted"
+  Revoked = "revoked"
+}
+
+enum CompetitorKind {
+  Individual = "individual"
+  Team       = "team"
+}
+
 model User {
   id                Uuid                @id @onCreate(uuid())
   email             String              @unique
@@ -104,6 +134,7 @@ model User {
   memberships       OrganizationMembership[]
   auditEvents       AuditLog[]          @relation("AuditActor")
   idempotencyRecords IdempotencyRecord[] @relation("IdempotencyActor")
+  playerLinks        UserPlayerLink[]
 
   @@map("app_user")
 }
@@ -182,6 +213,10 @@ model Organization {
   tournaments        Tournament[]
   eventCategories    EventCategory[]
   ruleSets           RuleSet[]
+  clubs              Club[]
+  playerProfiles     PlayerProfile[]
+  competitors        Competitor[]
+  guardianConsents   GuardianConsent[]
 
   @@map("organization")
 }
@@ -487,4 +522,140 @@ model EventRuleBinding {
 
   @@id([organizationId, eventId, bindingKind])
   @@map("event_rule_binding")
+}
+
+model Club {
+  id             Uuid         @onCreate(uuid())
+  organizationId Uuid         @map("organization_id")
+  name           String
+  normalizedName String       @map("normalized_name")
+  isActive       Boolean      @default(true) @map("is_active")
+  createdAt      DateTime     @default(now()) @onCreate(now()) @map("created_at")
+  updatedAt      temporal.UpdatedAt @map("updated_at")
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  players        PlayerProfile[]
+
+  @@id([organizationId, id])
+  @@unique([organizationId, normalizedName])
+  @@map("club")
+}
+
+model PlayerProfile {
+  id                    Uuid         @onCreate(uuid())
+  organizationId        Uuid         @map("organization_id")
+  clubId                 Uuid?        @map("club_id")
+  firstName              String       @map("first_name")
+  lastName               String       @map("last_name")
+  email                  String?
+  normalizedEmail        String?      @map("normalized_email")
+  phone                  String?
+  dateOfBirth            Date?        @map("date_of_birth")
+  gender                 Gender?
+  countryCode            String?      @map("country_code")
+  playingHand            PlayingHand? @map("playing_hand")
+  biography              String?
+  photographPath         String?      @map("photograph_path")
+  emergencyContactName   String?      @map("emergency_contact_name")
+  emergencyContactPhone  String?      @map("emergency_contact_phone")
+  isPublic               Boolean      @default(false) @map("is_public")
+  isActive               Boolean      @default(true) @map("is_active")
+  createdAt              DateTime     @default(now()) @onCreate(now()) @map("created_at")
+  updatedAt              temporal.UpdatedAt @map("updated_at")
+  organization           Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  club                   Club?        @relation(fields: [organizationId, clubId], references: [organizationId, id], onDelete: Restrict)
+  userLinks              UserPlayerLink[]
+  guardianConsents       GuardianConsent[]
+  competitorIdentities   Competitor[]
+  rosterMemberships      RosterMember[]
+
+  @@id([organizationId, id])
+  @@unique([organizationId, normalizedEmail])
+  @@index([organizationId, lastName, firstName], map: "player_name_idx")
+  @@map("player_profile")
+}
+
+model UserPlayerLink {
+  organizationId Uuid              @map("organization_id")
+  userId         Uuid              @map("user_id")
+  playerProfileId Uuid             @map("player_profile_id")
+  status         ProfileLinkStatus @default(Pending)
+  reviewedAt     DateTime?         @map("reviewed_at")
+  createdAt      DateTime          @default(now()) @onCreate(now()) @map("created_at")
+  updatedAt      temporal.UpdatedAt @map("updated_at")
+  user           User              @relation(fields: [userId], references: [id], onDelete: Restrict)
+  playerProfile  PlayerProfile     @relation(fields: [organizationId, playerProfileId], references: [organizationId, id], onDelete: Restrict)
+
+  @@id([organizationId, userId, playerProfileId])
+  @@unique([organizationId, userId])
+  @@unique([organizationId, playerProfileId])
+  @@map("user_player_link")
+}
+
+model GuardianConsent {
+  id             Uuid                  @onCreate(uuid())
+  organizationId Uuid                  @map("organization_id")
+  playerProfileId Uuid                 @map("player_profile_id")
+  guardianName   String                @map("guardian_name")
+  guardianEmail  String?               @map("guardian_email")
+  guardianPhone  String?               @map("guardian_phone")
+  status         GuardianConsentStatus @default(Pending)
+  grantedAt      DateTime?             @map("granted_at")
+  revokedAt      DateTime?             @map("revoked_at")
+  createdAt      DateTime              @default(now()) @onCreate(now()) @map("created_at")
+  updatedAt      temporal.UpdatedAt    @map("updated_at")
+  organization   Organization          @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  playerProfile  PlayerProfile         @relation(fields: [organizationId, playerProfileId], references: [organizationId, id], onDelete: Restrict)
+
+  @@id([organizationId, id])
+  @@index([organizationId, playerProfileId, status], map: "guardian_player_status_idx")
+  @@map("guardian_consent")
+}
+
+model Competitor {
+  id               Uuid           @onCreate(uuid())
+  organizationId   Uuid           @map("organization_id")
+  playerProfileId  Uuid?          @map("player_profile_id")
+  kind             CompetitorKind
+  displayName      String         @map("display_name")
+  createdAt        DateTime       @default(now()) @onCreate(now()) @map("created_at")
+  updatedAt        temporal.UpdatedAt @map("updated_at")
+  organization     Organization   @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  playerProfile    PlayerProfile? @relation(fields: [organizationId, playerProfileId], references: [organizationId, id], onDelete: Restrict)
+  rosterRevisions  RosterRevision[]
+
+  @@id([organizationId, id])
+  @@unique([organizationId, playerProfileId])
+  @@check(expression: sql`(kind = 'individual' AND player_profile_id IS NOT NULL) OR (kind = 'team' AND player_profile_id IS NULL)`, name: "business_competitor_kind")
+  @@map("competitor")
+}
+
+model RosterRevision {
+  id             Uuid       @onCreate(uuid())
+  organizationId Uuid       @map("organization_id")
+  competitorId   Uuid       @map("competitor_id")
+  version        Int
+  confirmedAt    DateTime?   @map("confirmed_at")
+  createdAt      DateTime    @default(now()) @onCreate(now()) @map("created_at")
+  competitor     Competitor  @relation(fields: [organizationId, competitorId], references: [organizationId, id], onDelete: Restrict)
+  members        RosterMember[]
+
+  @@id([organizationId, id])
+  @@unique([organizationId, competitorId, version])
+  @@check(expression: sql`version > 0`, name: "business_roster_revision_version")
+  @@map("roster_revision")
+}
+
+model RosterMember {
+  organizationId   Uuid           @map("organization_id")
+  rosterRevisionId Uuid           @map("roster_revision_id")
+  playerProfileId  Uuid           @map("player_profile_id")
+  position         Int
+  createdAt        DateTime       @default(now()) @onCreate(now()) @map("created_at")
+  rosterRevision   RosterRevision @relation(fields: [organizationId, rosterRevisionId], references: [organizationId, id], onDelete: Cascade)
+  playerProfile    PlayerProfile  @relation(fields: [organizationId, playerProfileId], references: [organizationId, id], onDelete: Restrict)
+
+  @@id([organizationId, rosterRevisionId, playerProfileId])
+  @@unique([organizationId, rosterRevisionId, position])
+  @@check(expression: sql`position > 0`, name: "business_roster_member_position")
+  @@map("roster_member")
 }

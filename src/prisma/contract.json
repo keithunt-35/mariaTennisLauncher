@@ -20,6 +20,14 @@
       "model": "Session",
       "namespace": "public"
     },
+    "club": {
+      "model": "Club",
+      "namespace": "public"
+    },
+    "competitor": {
+      "model": "Competitor",
+      "namespace": "public"
+    },
     "event": {
       "model": "Event",
       "namespace": "public"
@@ -34,6 +42,10 @@
     },
     "event_stage": {
       "model": "Stage",
+      "namespace": "public"
+    },
+    "guardian_consent": {
+      "model": "GuardianConsent",
       "namespace": "public"
     },
     "idempotency_record": {
@@ -72,12 +84,24 @@
       "model": "Permission",
       "namespace": "public"
     },
+    "player_profile": {
+      "model": "PlayerProfile",
+      "namespace": "public"
+    },
     "role": {
       "model": "Role",
       "namespace": "public"
     },
     "role_permission": {
       "model": "RolePermission",
+      "namespace": "public"
+    },
+    "roster_member": {
+      "model": "RosterMember",
+      "namespace": "public"
+    },
+    "roster_revision": {
+      "model": "RosterRevision",
       "namespace": "public"
     },
     "rule_revision": {
@@ -92,6 +116,10 @@
       "model": "Tournament",
       "namespace": "public"
     },
+    "user_player_link": {
+      "model": "UserPlayerLink",
+      "namespace": "public"
+    },
     "verification_token": {
       "model": "VerificationToken",
       "namespace": "public"
@@ -101,6 +129,19 @@
     "namespaces": {
       "public": {
         "enum": {
+          "CompetitorKind": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "Individual",
+                "value": "individual"
+              },
+              {
+                "name": "Team",
+                "value": "team"
+              }
+            ]
+          },
           "DrawFormat": {
             "codecId": "pg/text@1",
             "members": [
@@ -160,6 +201,44 @@
               }
             ]
           },
+          "Gender": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "Male",
+                "value": "male"
+              },
+              {
+                "name": "Female",
+                "value": "female"
+              },
+              {
+                "name": "NonBinary",
+                "value": "non_binary"
+              },
+              {
+                "name": "Undisclosed",
+                "value": "undisclosed"
+              }
+            ]
+          },
+          "GuardianConsentStatus": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "Pending",
+                "value": "pending"
+              },
+              {
+                "name": "Granted",
+                "value": "granted"
+              },
+              {
+                "name": "Revoked",
+                "value": "revoked"
+              }
+            ]
+          },
           "IdempotencyStatus": {
             "codecId": "pg/text@1",
             "members": [
@@ -216,6 +295,40 @@
               {
                 "name": "Failed",
                 "value": "failed"
+              }
+            ]
+          },
+          "PlayingHand": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "Left",
+                "value": "left"
+              },
+              {
+                "name": "Right",
+                "value": "right"
+              }
+            ]
+          },
+          "ProfileLinkStatus": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "Pending",
+                "value": "pending"
+              },
+              {
+                "name": "Accepted",
+                "value": "accepted"
+              },
+              {
+                "name": "Rejected",
+                "value": "rejected"
+              },
+              {
+                "name": "Revoked",
+                "value": "revoked"
               }
             ]
           },
@@ -683,6 +796,272 @@
               },
               "namespaceId": "public",
               "table": "audit_log"
+            }
+          },
+          "Club": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "isActive": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "name": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "normalizedName": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "organizationId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {
+              "organization": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "organizationId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Organization",
+                  "namespace": "public"
+                }
+              },
+              "players": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "organizationId",
+                    "id"
+                  ],
+                  "targetFields": [
+                    "organizationId",
+                    "clubId"
+                  ]
+                },
+                "to": {
+                  "model": "PlayerProfile",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "isActive": {
+                  "column": "is_active"
+                },
+                "name": {
+                  "column": "name"
+                },
+                "normalizedName": {
+                  "column": "normalized_name"
+                },
+                "organizationId": {
+                  "column": "organization_id"
+                },
+                "updatedAt": {
+                  "column": "updated_at"
+                }
+              },
+              "namespaceId": "public",
+              "table": "club"
+            }
+          },
+          "Competitor": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "displayName": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "kind": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "CompetitorKind",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "organizationId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "playerProfileId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {
+              "organization": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "organizationId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Organization",
+                  "namespace": "public"
+                }
+              },
+              "playerProfile": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "organizationId",
+                    "playerProfileId"
+                  ],
+                  "targetFields": [
+                    "organizationId",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "PlayerProfile",
+                  "namespace": "public"
+                }
+              },
+              "rosterRevisions": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "organizationId",
+                    "id"
+                  ],
+                  "targetFields": [
+                    "organizationId",
+                    "competitorId"
+                  ]
+                },
+                "to": {
+                  "model": "RosterRevision",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "displayName": {
+                  "column": "display_name"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "kind": {
+                  "column": "kind"
+                },
+                "organizationId": {
+                  "column": "organization_id"
+                },
+                "playerProfileId": {
+                  "column": "player_profile_id"
+                },
+                "updatedAt": {
+                  "column": "updated_at"
+                }
+              },
+              "namespaceId": "public",
+              "table": "competitor"
             }
           },
           "Event": {
@@ -1175,6 +1554,180 @@
               "table": "event_rule_binding"
             }
           },
+          "GuardianConsent": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "grantedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "guardianEmail": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "guardianName": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "guardianPhone": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "organizationId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "playerProfileId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "revokedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "GuardianConsentStatus",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {
+              "organization": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "organizationId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Organization",
+                  "namespace": "public"
+                }
+              },
+              "playerProfile": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "organizationId",
+                    "playerProfileId"
+                  ],
+                  "targetFields": [
+                    "organizationId",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "PlayerProfile",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "grantedAt": {
+                  "column": "granted_at"
+                },
+                "guardianEmail": {
+                  "column": "guardian_email"
+                },
+                "guardianName": {
+                  "column": "guardian_name"
+                },
+                "guardianPhone": {
+                  "column": "guardian_phone"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "organizationId": {
+                  "column": "organization_id"
+                },
+                "playerProfileId": {
+                  "column": "player_profile_id"
+                },
+                "revokedAt": {
+                  "column": "revoked_at"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "updatedAt": {
+                  "column": "updated_at"
+                }
+              },
+              "namespaceId": "public",
+              "table": "guardian_consent"
+            }
+          },
           "IdempotencyRecord": {
             "fields": {
               "actorUserId": {
@@ -1587,6 +2140,36 @@
                   "namespace": "public"
                 }
               },
+              "clubs": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "organizationId"
+                  ]
+                },
+                "to": {
+                  "model": "Club",
+                  "namespace": "public"
+                }
+              },
+              "competitors": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "organizationId"
+                  ]
+                },
+                "to": {
+                  "model": "Competitor",
+                  "namespace": "public"
+                }
+              },
               "eventCategories": {
                 "cardinality": "1:N",
                 "on": {
@@ -1599,6 +2182,21 @@
                 },
                 "to": {
                   "model": "EventCategory",
+                  "namespace": "public"
+                }
+              },
+              "guardianConsents": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "organizationId"
+                  ]
+                },
+                "to": {
+                  "model": "GuardianConsent",
                   "namespace": "public"
                 }
               },
@@ -1659,6 +2257,21 @@
                 },
                 "to": {
                   "model": "OutboxEvent",
+                  "namespace": "public"
+                }
+              },
+              "playerProfiles": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "organizationId"
+                  ]
+                },
+                "to": {
+                  "model": "PlayerProfile",
                   "namespace": "public"
                 }
               },
@@ -2334,6 +2947,338 @@
               "table": "permission"
             }
           },
+          "PlayerProfile": {
+            "fields": {
+              "biography": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "clubId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "countryCode": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "dateOfBirth": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/date-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "email": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "emergencyContactName": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "emergencyContactPhone": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "firstName": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "gender": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "Gender",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "isActive": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "isPublic": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "lastName": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "normalizedEmail": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "organizationId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "phone": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "photographPath": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "playingHand": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "PlayingHand",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {
+              "club": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "organizationId",
+                    "clubId"
+                  ],
+                  "targetFields": [
+                    "organizationId",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Club",
+                  "namespace": "public"
+                }
+              },
+              "competitorIdentities": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "organizationId",
+                    "id"
+                  ],
+                  "targetFields": [
+                    "organizationId",
+                    "playerProfileId"
+                  ]
+                },
+                "to": {
+                  "model": "Competitor",
+                  "namespace": "public"
+                }
+              },
+              "guardianConsents": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "organizationId",
+                    "id"
+                  ],
+                  "targetFields": [
+                    "organizationId",
+                    "playerProfileId"
+                  ]
+                },
+                "to": {
+                  "model": "GuardianConsent",
+                  "namespace": "public"
+                }
+              },
+              "organization": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "organizationId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Organization",
+                  "namespace": "public"
+                }
+              },
+              "rosterMemberships": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "organizationId",
+                    "id"
+                  ],
+                  "targetFields": [
+                    "organizationId",
+                    "playerProfileId"
+                  ]
+                },
+                "to": {
+                  "model": "RosterMember",
+                  "namespace": "public"
+                }
+              },
+              "userLinks": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "organizationId",
+                    "id"
+                  ],
+                  "targetFields": [
+                    "organizationId",
+                    "playerProfileId"
+                  ]
+                },
+                "to": {
+                  "model": "UserPlayerLink",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "biography": {
+                  "column": "biography"
+                },
+                "clubId": {
+                  "column": "club_id"
+                },
+                "countryCode": {
+                  "column": "country_code"
+                },
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "dateOfBirth": {
+                  "column": "date_of_birth"
+                },
+                "email": {
+                  "column": "email"
+                },
+                "emergencyContactName": {
+                  "column": "emergency_contact_name"
+                },
+                "emergencyContactPhone": {
+                  "column": "emergency_contact_phone"
+                },
+                "firstName": {
+                  "column": "first_name"
+                },
+                "gender": {
+                  "column": "gender"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "isActive": {
+                  "column": "is_active"
+                },
+                "isPublic": {
+                  "column": "is_public"
+                },
+                "lastName": {
+                  "column": "last_name"
+                },
+                "normalizedEmail": {
+                  "column": "normalized_email"
+                },
+                "organizationId": {
+                  "column": "organization_id"
+                },
+                "phone": {
+                  "column": "phone"
+                },
+                "photographPath": {
+                  "column": "photograph_path"
+                },
+                "playingHand": {
+                  "column": "playing_hand"
+                },
+                "updatedAt": {
+                  "column": "updated_at"
+                }
+              },
+              "namespaceId": "public",
+              "table": "player_profile"
+            }
+          },
           "Role": {
             "fields": {
               "code": {
@@ -2569,6 +3514,220 @@
               },
               "namespaceId": "public",
               "table": "role_permission"
+            }
+          },
+          "RosterMember": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "organizationId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "playerProfileId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "position": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "rosterRevisionId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "playerProfile": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "organizationId",
+                    "playerProfileId"
+                  ],
+                  "targetFields": [
+                    "organizationId",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "PlayerProfile",
+                  "namespace": "public"
+                }
+              },
+              "rosterRevision": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "organizationId",
+                    "rosterRevisionId"
+                  ],
+                  "targetFields": [
+                    "organizationId",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "RosterRevision",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "organizationId": {
+                  "column": "organization_id"
+                },
+                "playerProfileId": {
+                  "column": "player_profile_id"
+                },
+                "position": {
+                  "column": "position"
+                },
+                "rosterRevisionId": {
+                  "column": "roster_revision_id"
+                }
+              },
+              "namespaceId": "public",
+              "table": "roster_member"
+            }
+          },
+          "RosterRevision": {
+            "fields": {
+              "competitorId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "confirmedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "organizationId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "version": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "competitor": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "organizationId",
+                    "competitorId"
+                  ],
+                  "targetFields": [
+                    "organizationId",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Competitor",
+                  "namespace": "public"
+                }
+              },
+              "members": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "organizationId",
+                    "id"
+                  ],
+                  "targetFields": [
+                    "organizationId",
+                    "rosterRevisionId"
+                  ]
+                },
+                "to": {
+                  "model": "RosterMember",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "competitorId": {
+                  "column": "competitor_id"
+                },
+                "confirmedAt": {
+                  "column": "confirmed_at"
+                },
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "organizationId": {
+                  "column": "organization_id"
+                },
+                "version": {
+                  "column": "version"
+                }
+              },
+              "namespaceId": "public",
+              "table": "roster_revision"
             }
           },
           "RuleRevision": {
@@ -3506,6 +4665,21 @@
                   "namespace": "public"
                 }
               },
+              "playerLinks": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
+                },
+                "to": {
+                  "model": "UserPlayerLink",
+                  "namespace": "public"
+                }
+              },
               "sessions": {
                 "cardinality": "1:N",
                 "on": {
@@ -3557,6 +4731,137 @@
               },
               "namespaceId": "public",
               "table": "app_user"
+            }
+          },
+          "UserPlayerLink": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "organizationId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "playerProfileId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "reviewedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "ProfileLinkStatus",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "userId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "playerProfile": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "organizationId",
+                    "playerProfileId"
+                  ],
+                  "targetFields": [
+                    "organizationId",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "PlayerProfile",
+                  "namespace": "public"
+                }
+              },
+              "user": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "organizationId": {
+                  "column": "organization_id"
+                },
+                "playerProfileId": {
+                  "column": "player_profile_id"
+                },
+                "reviewedAt": {
+                  "column": "reviewed_at"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "updatedAt": {
+                  "column": "updated_at"
+                },
+                "userId": {
+                  "column": "user_id"
+                }
+              },
+              "namespaceId": "public",
+              "table": "user_player_link"
             }
           },
           "VerificationToken": {
@@ -4074,6 +5379,243 @@
                 {
                   "columns": [
                     "session_token"
+                  ]
+                }
+              ]
+            },
+            "club": {
+              "columns": {
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "is_active": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
+                "name": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "normalized_name": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "organization_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "updated_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "club_organization_id_idx_1a5cd3f5"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "organization_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "club"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "organization"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "organization_id"
+                  ],
+                  "name": "club_organization_id_idx_1a5cd3f5",
+                  "prefix": "club_organization_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "organization_id",
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "organization_id",
+                    "normalized_name"
+                  ]
+                }
+              ]
+            },
+            "competitor": {
+              "checks": [
+                {
+                  "expression": "(kind = 'individual' AND player_profile_id IS NOT NULL) OR (kind = 'team' AND player_profile_id IS NULL)",
+                  "name": "business_competitor_kind_f126494f",
+                  "prefix": "business_competitor_kind"
+                },
+                {
+                  "expression": "\"kind\" IN ('individual', 'team')",
+                  "name": "competitor_kind_check_98d3cb42",
+                  "prefix": "competitor_kind_check"
+                }
+              ],
+              "columns": {
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "display_name": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "kind": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "CompetitorKind",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "organization_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "player_profile_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
+                },
+                "updated_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "competitor_organization_id_idx_1a5cd3f5"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "organization_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "competitor"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "organization"
+                  }
+                },
+                {
+                  "index": {
+                    "unique": [
+                      "organization_id",
+                      "player_profile_id"
+                    ]
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "organization_id",
+                      "player_profile_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "competitor"
+                  },
+                  "target": {
+                    "columns": [
+                      "organization_id",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "player_profile"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "organization_id"
+                  ],
+                  "name": "competitor_organization_id_idx_1a5cd3f5",
+                  "prefix": "competitor_organization_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "organization_id",
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "organization_id",
+                    "player_profile_id"
                   ]
                 }
               ]
@@ -4659,6 +6201,177 @@
                   ]
                 }
               ]
+            },
+            "guardian_consent": {
+              "checks": [
+                {
+                  "expression": "\"status\" IN ('pending', 'granted', 'revoked')",
+                  "name": "guardian_consent_status_check_233cb194",
+                  "prefix": "guardian_consent_status_check"
+                }
+              ],
+              "columns": {
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "granted_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "guardian_email": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "guardian_name": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "guardian_phone": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "organization_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "player_profile_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "revoked_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "pending"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "GuardianConsentStatus",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "updated_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "guardian_consent_organization_id_idx_1a5cd3f5"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "organization_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "guardian_consent"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "organization"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "guardian_consent_organization_id_player_profile_id_idx_98b267b7"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "organization_id",
+                      "player_profile_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "guardian_consent"
+                  },
+                  "target": {
+                    "columns": [
+                      "organization_id",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "player_profile"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "organization_id"
+                  ],
+                  "name": "guardian_consent_organization_id_idx_1a5cd3f5",
+                  "prefix": "guardian_consent_organization_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "organization_id",
+                    "player_profile_id"
+                  ],
+                  "name": "guardian_consent_organization_id_player_profile_id_idx_98b267b7",
+                  "prefix": "guardian_consent_organization_id_player_profile_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "organization_id",
+                    "player_profile_id",
+                    "status"
+                  ],
+                  "name": "guardian_player_status_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "organization_id",
+                  "id"
+                ]
+              },
+              "uniques": []
             },
             "idempotency_record": {
               "checks": [
@@ -5634,6 +7347,238 @@
                 }
               ]
             },
+            "player_profile": {
+              "checks": [
+                {
+                  "expression": "\"gender\" IN ('male', 'female', 'non_binary', 'undisclosed')",
+                  "name": "player_profile_gender_check_980b96f3",
+                  "prefix": "player_profile_gender_check"
+                },
+                {
+                  "expression": "\"playing_hand\" IN ('left', 'right')",
+                  "name": "player_profile_playing_hand_check_971396ef",
+                  "prefix": "player_profile_playing_hand_check"
+                }
+              ],
+              "columns": {
+                "biography": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "club_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
+                },
+                "country_code": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "date_of_birth": {
+                  "codecId": "pg/date-string@1",
+                  "dataType": "pg/date",
+                  "nullable": true
+                },
+                "email": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "emergency_contact_name": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "emergency_contact_phone": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "first_name": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "gender": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "Gender",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "is_active": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
+                "is_public": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
+                "last_name": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "normalized_email": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "organization_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "phone": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "photograph_path": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "playing_hand": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "PlayingHand",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "updated_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "player_profile_organization_id_club_id_idx_651df98c"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "organization_id",
+                      "club_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "player_profile"
+                  },
+                  "target": {
+                    "columns": [
+                      "organization_id",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "club"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "player_profile_organization_id_idx_1a5cd3f5"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "organization_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "player_profile"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "organization"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "organization_id",
+                    "last_name",
+                    "first_name"
+                  ],
+                  "name": "player_name_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "organization_id",
+                    "club_id"
+                  ],
+                  "name": "player_profile_organization_id_club_id_idx_651df98c",
+                  "prefix": "player_profile_organization_id_club_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "organization_id"
+                  ],
+                  "name": "player_profile_organization_id_idx_1a5cd3f5",
+                  "prefix": "player_profile_organization_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "organization_id",
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "organization_id",
+                    "normalized_email"
+                  ]
+                }
+              ]
+            },
             "role": {
               "columns": {
                 "code": {
@@ -5839,6 +7784,232 @@
                 ]
               },
               "uniques": []
+            },
+            "roster_member": {
+              "checks": [
+                {
+                  "expression": "position > 0",
+                  "name": "business_roster_member_position_4dfe36f4",
+                  "prefix": "business_roster_member_position"
+                }
+              ],
+              "columns": {
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "organization_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "player_profile_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "position": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "roster_revision_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "roster_member_organization_id_player_profile_id_idx_98b267b7"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "organization_id",
+                      "player_profile_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "roster_member"
+                  },
+                  "target": {
+                    "columns": [
+                      "organization_id",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "player_profile"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "roster_member_organization_id_roster_revision_id_idx_4f3b9f2c"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "organization_id",
+                      "roster_revision_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "roster_member"
+                  },
+                  "target": {
+                    "columns": [
+                      "organization_id",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "roster_revision"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "organization_id",
+                    "player_profile_id"
+                  ],
+                  "name": "roster_member_organization_id_player_profile_id_idx_98b267b7",
+                  "prefix": "roster_member_organization_id_player_profile_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "organization_id",
+                    "roster_revision_id"
+                  ],
+                  "name": "roster_member_organization_id_roster_revision_id_idx_4f3b9f2c",
+                  "prefix": "roster_member_organization_id_roster_revision_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "organization_id",
+                  "roster_revision_id",
+                  "player_profile_id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "organization_id",
+                    "roster_revision_id",
+                    "position"
+                  ]
+                }
+              ]
+            },
+            "roster_revision": {
+              "checks": [
+                {
+                  "expression": "version > 0",
+                  "name": "business_roster_revision_version_341aaa74",
+                  "prefix": "business_roster_revision_version"
+                }
+              ],
+              "columns": {
+                "competitor_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "confirmed_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "organization_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "version": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "roster_revision_organization_id_competitor_id_idx_07be5bd1"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "organization_id",
+                      "competitor_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "roster_revision"
+                  },
+                  "target": {
+                    "columns": [
+                      "organization_id",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "competitor"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "organization_id",
+                    "competitor_id"
+                  ],
+                  "name": "roster_revision_organization_id_competitor_id_idx_07be5bd1",
+                  "prefix": "roster_revision_organization_id_competitor_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "organization_id",
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "organization_id",
+                    "competitor_id",
+                    "version"
+                  ]
+                }
+              ]
             },
             "rule_revision": {
               "checks": [
@@ -6335,6 +8506,153 @@
                 }
               ]
             },
+            "user_player_link": {
+              "checks": [
+                {
+                  "expression": "\"status\" IN ('pending', 'accepted', 'rejected', 'revoked')",
+                  "name": "user_player_link_status_check_c014b0cd",
+                  "prefix": "user_player_link_status_check"
+                }
+              ],
+              "columns": {
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "organization_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "player_profile_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "reviewed_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "pending"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "ProfileLinkStatus",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "updated_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "user_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "user_player_link_user_id_idx_6c952402"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "user_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "user_player_link"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "app_user"
+                  }
+                },
+                {
+                  "index": {
+                    "unique": [
+                      "organization_id",
+                      "player_profile_id"
+                    ]
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "organization_id",
+                      "player_profile_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "user_player_link"
+                  },
+                  "target": {
+                    "columns": [
+                      "organization_id",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "player_profile"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "user_id"
+                  ],
+                  "name": "user_player_link_user_id_idx_6c952402",
+                  "prefix": "user_player_link_user_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "organization_id",
+                  "user_id",
+                  "player_profile_id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "organization_id",
+                    "player_profile_id"
+                  ]
+                },
+                {
+                  "columns": [
+                    "organization_id",
+                    "user_id"
+                  ]
+                }
+              ]
+            },
             "verification_token": {
               "columns": {
                 "created_at": {
@@ -6380,6 +8698,13 @@
             }
           },
           "valueSet": {
+            "CompetitorKind": {
+              "kind": "valueSet",
+              "values": [
+                "individual",
+                "team"
+              ]
+            },
             "DrawFormat": {
               "kind": "valueSet",
               "values": [
@@ -6406,6 +8731,23 @@
                 "mixed_doubles"
               ]
             },
+            "Gender": {
+              "kind": "valueSet",
+              "values": [
+                "male",
+                "female",
+                "non_binary",
+                "undisclosed"
+              ]
+            },
+            "GuardianConsentStatus": {
+              "kind": "valueSet",
+              "values": [
+                "pending",
+                "granted",
+                "revoked"
+              ]
+            },
             "IdempotencyStatus": {
               "kind": "valueSet",
               "values": [
@@ -6430,6 +8772,22 @@
                 "processing",
                 "processed",
                 "failed"
+              ]
+            },
+            "PlayingHand": {
+              "kind": "valueSet",
+              "values": [
+                "left",
+                "right"
+              ]
+            },
+            "ProfileLinkStatus": {
+              "kind": "valueSet",
+              "values": [
+                "pending",
+                "accepted",
+                "rejected",
+                "revoked"
               ]
             },
             "PublicationStatus": {
@@ -6490,10 +8848,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "a179d929784dd97689e26ca7532ae20e9dabede6abedb4d431fb599a909f22e9"
+    "storageHash": "53bea9264b83b45f71d314948ce767608f5258e1c4ddb7c47f1b7bd26305637f"
   },
   "execution": {
-    "executionHash": "d9584a5b56031ad67e13f14c0bb7e7b6e39c6c18f52eb45f50fcd09f9ad25afc",
+    "executionHash": "82e5f9242fe93c70254dda9cc9d2e83d8a53efe0186b712f5c953b2a73493b3b",
     "mutations": {
       "defaults": [
         {
@@ -6668,6 +9026,98 @@
             }
           },
           "ref": {
+            "entry": "club",
+            "field": "created_at",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "club",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "club",
+            "field": "updated_at",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "competitor",
+            "field": "created_at",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "competitor",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "competitor",
+            "field": "updated_at",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
             "entry": "event",
             "field": "created_at",
             "namespace": "public"
@@ -6807,6 +9257,52 @@
           },
           "ref": {
             "entry": "event_stage",
+            "field": "updated_at",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "guardian_consent",
+            "field": "created_at",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "guardian_consent",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "guardian_consent",
             "field": "updated_at",
             "namespace": "public"
           }
@@ -7118,6 +9614,52 @@
             }
           },
           "ref": {
+            "entry": "player_profile",
+            "field": "created_at",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "player_profile",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "player_profile",
+            "field": "updated_at",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
             "entry": "role",
             "field": "created_at",
             "namespace": "public"
@@ -7178,6 +9720,45 @@
             }
           },
           "ref": {
+            "entry": "roster_member",
+            "field": "created_at",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "roster_revision",
+            "field": "created_at",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "roster_revision",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
             "entry": "rule_revision",
             "field": "created_at",
             "namespace": "public"
@@ -7282,6 +9863,41 @@
           },
           "ref": {
             "entry": "tournament",
+            "field": "updated_at",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "user_player_link",
+            "field": "created_at",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "user_player_link",
             "field": "updated_at",
             "namespace": "public"
           }
