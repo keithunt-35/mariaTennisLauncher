@@ -27,17 +27,6 @@ const allowedLayerDependencies = {
   contracts: new Set(["domain", "contracts"]),
 };
 
-const prohibitedDomainPackages = [
-  "next",
-  "react",
-  "next-auth",
-  "server-only",
-  "client-only",
-  "@prisma/",
-  "@auth/",
-  "node:",
-];
-
 export async function checkModuleBoundaries(
   modulesRoot = path.resolve(process.cwd(), "src/modules"),
 ) {
@@ -72,15 +61,14 @@ export async function checkModuleBoundaries(
       if (targetLocation === null) {
         if (
           sourceLocation.layer === "domain" &&
-          prohibitedDomainPackages.some(
-            (packageName) =>
-              importPath === packageName || importPath.startsWith(packageName),
-          )
+          importPath !== "@/lib/shared-kernel" &&
+          !importPath.startsWith("@/lib/shared-kernel/")
         ) {
           violations.push({
             file: path.relative(process.cwd(), file),
             importPath,
-            reason: "Domain code cannot depend on frameworks or runtime APIs.",
+            reason:
+              "Domain code may import only its own domain or the shared kernel.",
           });
         }
         continue;
