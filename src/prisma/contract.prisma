@@ -557,6 +557,7 @@ model PlayerProfile {
   photographPath         String?      @map("photograph_path")
   emergencyContactName   String?      @map("emergency_contact_name")
   emergencyContactPhone  String?      @map("emergency_contact_phone")
+  privacySettings        Jsonb?       @map("privacy_settings")
   isPublic               Boolean      @default(false) @map("is_public")
   isActive               Boolean      @default(true) @map("is_active")
   createdAt              DateTime     @default(now()) @onCreate(now()) @map("created_at")
@@ -586,8 +587,8 @@ model UserPlayerLink {
   playerProfile  PlayerProfile     @relation(fields: [organizationId, playerProfileId], references: [organizationId, id], onDelete: Restrict)
 
   @@id([organizationId, userId, playerProfileId])
-  @@unique([organizationId, userId])
-  @@unique([organizationId, playerProfileId])
+  @@index([organizationId, userId], unique: true, where: sql`status = 'accepted'`, name: "accepted_user_player")
+  @@index([organizationId, playerProfileId], unique: true, where: sql`status = 'accepted'`, name: "accepted_player_user")
   @@map("user_player_link")
 }
 

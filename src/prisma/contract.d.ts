@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'53bea9264b83b45f71d314948ce767608f5258e1c4ddb7c47f1b7bd26305637f'>;
+  StorageHashBase<'18d547d384987e5dc23c6fcfb60c395d2aed51e487f9a099ed159fb9736ea51c'>;
 export type ExecutionHash =
   ExecutionHashBase<'82e5f9242fe93c70254dda9cc9d2e83d8a53efe0186b712f5c953b2a73493b3b'>;
 export type ProfileHash =
@@ -833,6 +833,7 @@ export namespace Models {
     phone: FieldOutputTypes['public']['PlayerProfile']['phone'];
     photographPath: FieldOutputTypes['public']['PlayerProfile']['photographPath'];
     playingHand: FieldOutputTypes['public']['PlayerProfile']['playingHand'];
+    privacySettings: FieldOutputTypes['public']['PlayerProfile']['privacySettings'];
     updatedAt: FieldOutputTypes['public']['PlayerProfile']['updatedAt'];
     club: public_Club | null;
     competitorIdentities: public_Competitor[];
@@ -2999,6 +3000,12 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly privacy_settings: {
+                  readonly dataType: 'pg/jsonb';
+                  readonly codecId: 'pg/jsonb@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly updated_at: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
@@ -3787,11 +3794,28 @@ type ContractBase = Omit<
               primaryKey: {
                 readonly columns: readonly ['organization_id', 'user_id', 'player_profile_id'];
               };
-              uniques: readonly [
-                { readonly columns: readonly ['organization_id', 'player_profile_id'] },
-                { readonly columns: readonly ['organization_id', 'user_id'] },
-              ];
+              uniques: readonly [];
               indexes: readonly [
+                {
+                  readonly name: 'accepted_player_user_a66a4806';
+                  readonly prefix: 'accepted_player_user';
+                  readonly columns: readonly ['organization_id', 'player_profile_id'];
+                  readonly where: "status = 'accepted'";
+                  readonly unique: true;
+                },
+                {
+                  readonly name: 'accepted_user_player_a26e3325';
+                  readonly prefix: 'accepted_user_player';
+                  readonly columns: readonly ['organization_id', 'user_id'];
+                  readonly where: "status = 'accepted'";
+                  readonly unique: true;
+                },
+                {
+                  readonly name: 'user_player_link_organization_id_player_profile_id_idx_98b267b7';
+                  readonly prefix: 'user_player_link_organization_id_player_profile_id_idx';
+                  readonly columns: readonly ['organization_id', 'player_profile_id'];
+                  readonly unique: false;
+                },
                 {
                   readonly name: 'user_player_link_user_id_idx_6c952402';
                   readonly prefix: 'user_player_link_user_id_idx';
@@ -3804,24 +3828,24 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'user_player_link';
-                    readonly columns: readonly ['user_id'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'app_user';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'user_player_link';
                     readonly columns: readonly ['organization_id', 'player_profile_id'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'player_profile';
                     readonly columns: readonly ['organization_id', 'id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'user_player_link';
+                    readonly columns: readonly ['user_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'app_user';
+                    readonly columns: readonly ['id'];
                   };
                 },
               ];
@@ -5682,6 +5706,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly privacySettings: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/jsonb@1' };
+              };
               readonly updatedAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -5781,6 +5809,7 @@ type ContractBase = Omit<
                 readonly phone: { readonly column: 'phone' };
                 readonly photographPath: { readonly column: 'photograph_path' };
                 readonly playingHand: { readonly column: 'playing_hand' };
+                readonly privacySettings: { readonly column: 'privacy_settings' };
                 readonly updatedAt: { readonly column: 'updated_at' };
               };
             };

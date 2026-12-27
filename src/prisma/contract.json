@@ -3097,6 +3097,13 @@
                   "plane": "domain"
                 }
               },
+              "privacySettings": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/jsonb@1",
+                  "kind": "scalar"
+                }
+              },
               "updatedAt": {
                 "nullable": false,
                 "type": {
@@ -3270,6 +3277,9 @@
                 },
                 "playingHand": {
                   "column": "playing_hand"
+                },
+                "privacySettings": {
+                  "column": "privacy_settings"
                 },
                 "updatedAt": {
                   "column": "updated_at"
@@ -7483,6 +7493,11 @@
                     "plane": "storage"
                   }
                 },
+                "privacy_settings": {
+                  "codecId": "pg/jsonb@1",
+                  "dataType": "pg/jsonb",
+                  "nullable": true
+                },
                 "updated_at": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
@@ -8577,30 +8592,7 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "user_player_link_user_id_idx_6c952402"
-                  },
-                  "onDelete": "restrict",
-                  "source": {
-                    "columns": [
-                      "user_id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "user_player_link"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "app_user"
-                  }
-                },
-                {
-                  "index": {
-                    "unique": [
-                      "organization_id",
-                      "player_profile_id"
-                    ]
+                    "name": "user_player_link_organization_id_player_profile_id_idx_98b267b7"
                   },
                   "onDelete": "restrict",
                   "source": {
@@ -8619,9 +8611,58 @@
                     "namespaceId": "public",
                     "tableName": "player_profile"
                   }
+                },
+                {
+                  "index": {
+                    "name": "user_player_link_user_id_idx_6c952402"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "user_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "user_player_link"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "app_user"
+                  }
                 }
               ],
               "indexes": [
+                {
+                  "columns": [
+                    "organization_id",
+                    "player_profile_id"
+                  ],
+                  "name": "accepted_player_user_a66a4806",
+                  "prefix": "accepted_player_user",
+                  "unique": true,
+                  "where": "status = 'accepted'"
+                },
+                {
+                  "columns": [
+                    "organization_id",
+                    "user_id"
+                  ],
+                  "name": "accepted_user_player_a26e3325",
+                  "prefix": "accepted_user_player",
+                  "unique": true,
+                  "where": "status = 'accepted'"
+                },
+                {
+                  "columns": [
+                    "organization_id",
+                    "player_profile_id"
+                  ],
+                  "name": "user_player_link_organization_id_player_profile_id_idx_98b267b7",
+                  "prefix": "user_player_link_organization_id_player_profile_id_idx",
+                  "unique": false
+                },
                 {
                   "columns": [
                     "user_id"
@@ -8638,20 +8679,7 @@
                   "player_profile_id"
                 ]
               },
-              "uniques": [
-                {
-                  "columns": [
-                    "organization_id",
-                    "player_profile_id"
-                  ]
-                },
-                {
-                  "columns": [
-                    "organization_id",
-                    "user_id"
-                  ]
-                }
-              ]
+              "uniques": []
             },
             "verification_token": {
               "columns": {
@@ -8848,7 +8876,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "53bea9264b83b45f71d314948ce767608f5258e1c4ddb7c47f1b7bd26305637f"
+    "storageHash": "18d547d384987e5dc23c6fcfb60c395d2aed51e487f9a099ed159fb9736ea51c"
   },
   "execution": {
     "executionHash": "82e5f9242fe93c70254dda9cc9d2e83d8a53efe0186b712f5c953b2a73493b3b",

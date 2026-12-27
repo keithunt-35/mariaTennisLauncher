@@ -1,0 +1,309 @@
+[
+  {
+    "id": "dropConstraint.user_player_link.user_player_link_organization_id_player_profile_id_key",
+    "label": "Drop constraint \"user_player_link_organization_id_player_profile_id_key\" on \"user_player_link\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "user_player_link_organization_id_player_profile_id_key",
+        "table": "user_player_link"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"user_player_link_organization_id_player_profile_id_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "user_player_link_organization_id_player_profile_id_key",
+          "public",
+          "\"public\".\"user_player_link\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"user_player_link_organization_id_player_profile_id_key\" on \"user_player_link\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"user_player_link_organization_id_player_profile_id_key\"",
+        "sql": "ALTER TABLE \"public\".\"user_player_link\" DROP CONSTRAINT \"user_player_link_organization_id_player_profile_id_key\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"user_player_link_organization_id_player_profile_id_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "user_player_link_organization_id_player_profile_id_key",
+          "public",
+          "\"public\".\"user_player_link\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"user_player_link_organization_id_player_profile_id_key\" on \"user_player_link\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropConstraint.user_player_link.user_player_link_organization_id_user_id_key",
+    "label": "Drop constraint \"user_player_link_organization_id_user_id_key\" on \"user_player_link\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "user_player_link_organization_id_user_id_key",
+        "table": "user_player_link"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"user_player_link_organization_id_user_id_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "user_player_link_organization_id_user_id_key",
+          "public",
+          "\"public\".\"user_player_link\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"user_player_link_organization_id_user_id_key\" on \"user_player_link\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"user_player_link_organization_id_user_id_key\"",
+        "sql": "ALTER TABLE \"public\".\"user_player_link\" DROP CONSTRAINT \"user_player_link_organization_id_user_id_key\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"user_player_link_organization_id_user_id_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "user_player_link_organization_id_user_id_key",
+          "public",
+          "\"public\".\"user_player_link\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"user_player_link_organization_id_user_id_key\" on \"user_player_link\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.player_profile.privacy_settings",
+    "label": "Add column \"privacy_settings\" to \"player_profile\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "privacy_settings",
+        "table": "player_profile"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"privacy_settings\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "player_profile",
+          "privacy_settings"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"privacy_settings\" on \"player_profile\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"privacy_settings\"",
+        "sql": "ALTER TABLE \"public\".\"player_profile\" ADD COLUMN \"privacy_settings\" jsonb"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"privacy_settings\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "player_profile",
+          "privacy_settings"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"privacy_settings\" on \"player_profile\""
+        }
+      },
+      {
+        "description": "verify column \"privacy_settings\" has type \"jsonb\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "player_profile",
+          "privacy_settings",
+          "jsonb"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.user_player_link.accepted_player_user_a66a4806",
+    "label": "Create index \"accepted_player_user_a66a4806\" on \"user_player_link\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "accepted_player_user_a66a4806",
+        "table": "user_player_link"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"accepted_player_user_a66a4806\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"accepted_player_user_a66a4806\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"accepted_player_user_a66a4806\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"accepted_player_user_a66a4806\"",
+        "sql": "CREATE UNIQUE INDEX \"accepted_player_user_a66a4806\" ON \"public\".\"user_player_link\" (\"organization_id\", \"player_profile_id\") WHERE (status = 'accepted')",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"accepted_player_user_a66a4806\" exists on \"user_player_link\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NOT NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"accepted_player_user_a66a4806\"",
+          "i",
+          "I",
+          "\"public\".\"user_player_link\"",
+          "btree",
+          "[\"organization_id\",\"player_profile_id\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.user_player_link.accepted_user_player_a26e3325",
+    "label": "Create index \"accepted_user_player_a26e3325\" on \"user_player_link\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "accepted_user_player_a26e3325",
+        "table": "user_player_link"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"accepted_user_player_a26e3325\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"accepted_user_player_a26e3325\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"accepted_user_player_a26e3325\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"accepted_user_player_a26e3325\"",
+        "sql": "CREATE UNIQUE INDEX \"accepted_user_player_a26e3325\" ON \"public\".\"user_player_link\" (\"organization_id\", \"user_id\") WHERE (status = 'accepted')",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"accepted_user_player_a26e3325\" exists on \"user_player_link\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NOT NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"accepted_user_player_a26e3325\"",
+          "i",
+          "I",
+          "\"public\".\"user_player_link\"",
+          "btree",
+          "[\"organization_id\",\"user_id\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.user_player_link.user_player_link_organization_id_player_profile_id_idx_98b267b7",
+    "label": "Create index \"user_player_link_organization_id_player_profile_id_idx_98b267b7\" on \"user_player_link\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "user_player_link_organization_id_player_profile_id_idx_98b267b7",
+        "table": "user_player_link"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"user_player_link_organization_id_player_profile_id_idx_98b267b7\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"user_player_link_organization_id_player_profile_id_idx_98b267b7\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"user_player_link_organization_id_player_profile_id_idx_98b267b7\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"user_player_link_organization_id_player_profile_id_idx_98b267b7\"",
+        "sql": "CREATE INDEX \"user_player_link_organization_id_player_profile_id_idx_98b267b7\" ON \"public\".\"user_player_link\" (\"organization_id\", \"player_profile_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"user_player_link_organization_id_player_profile_id_idx_98b267b7\" exists on \"user_player_link\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"user_player_link_organization_id_player_profile_id_idx_98b267b7\"",
+          "i",
+          "I",
+          "\"public\".\"user_player_link\"",
+          "btree",
+          "[\"organization_id\",\"player_profile_id\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  }
+]
