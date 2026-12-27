@@ -9,7 +9,8 @@
 
 - `maria_tennis_owner` owns the local database and runs contract migration commands through `DIRECT_URL`. Application requests must never use this connection.
 - `maria_tennis_runtime` is a non-superuser without database, role, or schema-creation privileges. The application uses it through `DATABASE_URL`.
-- The runtime role receives DML privileges on application tables and read-only access to Prisma contract signatures. Future tenant isolation adds transaction-local organization context and row-level security before multi-organization activation.
+- The runtime role receives DML privileges on ordinary application tables and read-only access to Prisma contract signatures. Audit logs and rule revisions are append-only to the runtime role, and outbox history cannot be deleted.
+- PostgreSQL RLS remains disabled for the one-organization MVP under the explicit decision in [`docs/adr/0001-tenant-isolation.md`](docs/adr/0001-tenant-isolation.md). Activating a second organization requires the RLS gate in that ADR.
 
 The Docker initialization script creates these privileges for a new volume. Migration packages grant application-table access after table creation.
 
