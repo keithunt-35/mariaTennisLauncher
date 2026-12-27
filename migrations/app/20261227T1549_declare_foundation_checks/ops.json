@@ -1,0 +1,399 @@
+[
+  {
+    "id": "foundation.replace_legacy_check_names",
+    "label": "Replace legacy foundation check names",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "drop legacy custom checks",
+        "sql": "ALTER TABLE public.event DROP CONSTRAINT IF EXISTS event_entry_limits_check;\n              ALTER TABLE public.outbox_event DROP CONSTRAINT IF EXISTS outbox_attempts_check;\n              ALTER TABLE public.rule_revision DROP CONSTRAINT IF EXISTS rule_revision_version_check;\n              ALTER TABLE public.tournament\n                DROP CONSTRAINT IF EXISTS tournament_daily_match_limit_check,\n                DROP CONSTRAINT IF EXISTS tournament_date_order_check,\n                DROP CONSTRAINT IF EXISTS tournament_entry_window_check,\n                DROP CONSTRAINT IF EXISTS tournament_match_minutes_check,\n                DROP CONSTRAINT IF EXISTS tournament_rest_minutes_check;"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "legacy custom checks are absent",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\"\n              FROM pg_catalog.pg_constraint\n              WHERE conname IN (\n                'event_entry_limits_check',\n                'outbox_attempts_check',\n                'rule_revision_version_check',\n                'tournament_daily_match_limit_check',\n                'tournament_date_order_check',\n                'tournament_entry_window_check',\n                'tournament_match_minutes_check',\n                'tournament_rest_minutes_check'\n              )"
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.event.business_event_entry_limits_838d3c9f",
+    "label": "Add check constraint \"business_event_entry_limits_838d3c9f\" on \"event\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "business_event_entry_limits_838d3c9f",
+        "table": "event"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"business_event_entry_limits_838d3c9f\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "business_event_entry_limits_838d3c9f",
+          "public",
+          "\"public\".\"event\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"business_event_entry_limits_838d3c9f\" on \"event\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"business_event_entry_limits_838d3c9f\"",
+        "sql": "ALTER TABLE \"public\".\"event\" ADD CONSTRAINT \"business_event_entry_limits_838d3c9f\" CHECK (minimum_entries >= 2 AND (maximum_entries IS NULL OR maximum_entries >= minimum_entries))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"business_event_entry_limits_838d3c9f\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "business_event_entry_limits_838d3c9f",
+          "public",
+          "\"public\".\"event\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.outbox_event.business_outbox_attempts_b3d879c1",
+    "label": "Add check constraint \"business_outbox_attempts_b3d879c1\" on \"outbox_event\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "business_outbox_attempts_b3d879c1",
+        "table": "outbox_event"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"business_outbox_attempts_b3d879c1\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "business_outbox_attempts_b3d879c1",
+          "public",
+          "\"public\".\"outbox_event\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"business_outbox_attempts_b3d879c1\" on \"outbox_event\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"business_outbox_attempts_b3d879c1\"",
+        "sql": "ALTER TABLE \"public\".\"outbox_event\" ADD CONSTRAINT \"business_outbox_attempts_b3d879c1\" CHECK (attempts >= 0)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"business_outbox_attempts_b3d879c1\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "business_outbox_attempts_b3d879c1",
+          "public",
+          "\"public\".\"outbox_event\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.rule_revision.business_rule_revision_versions_1bd15b5a",
+    "label": "Add check constraint \"business_rule_revision_versions_1bd15b5a\" on \"rule_revision\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "business_rule_revision_versions_1bd15b5a",
+        "table": "rule_revision"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"business_rule_revision_versions_1bd15b5a\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "business_rule_revision_versions_1bd15b5a",
+          "public",
+          "\"public\".\"rule_revision\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"business_rule_revision_versions_1bd15b5a\" on \"rule_revision\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"business_rule_revision_versions_1bd15b5a\"",
+        "sql": "ALTER TABLE \"public\".\"rule_revision\" ADD CONSTRAINT \"business_rule_revision_versions_1bd15b5a\" CHECK (version > 0 AND schema_version > 0)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"business_rule_revision_versions_1bd15b5a\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "business_rule_revision_versions_1bd15b5a",
+          "public",
+          "\"public\".\"rule_revision\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.tournament.business_tournament_daily_limit_b4619e3b",
+    "label": "Add check constraint \"business_tournament_daily_limit_b4619e3b\" on \"tournament\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "business_tournament_daily_limit_b4619e3b",
+        "table": "tournament"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"business_tournament_daily_limit_b4619e3b\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "business_tournament_daily_limit_b4619e3b",
+          "public",
+          "\"public\".\"tournament\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"business_tournament_daily_limit_b4619e3b\" on \"tournament\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"business_tournament_daily_limit_b4619e3b\"",
+        "sql": "ALTER TABLE \"public\".\"tournament\" ADD CONSTRAINT \"business_tournament_daily_limit_b4619e3b\" CHECK (max_matches_per_day > 0)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"business_tournament_daily_limit_b4619e3b\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "business_tournament_daily_limit_b4619e3b",
+          "public",
+          "\"public\".\"tournament\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.tournament.business_tournament_date_order_a710e474",
+    "label": "Add check constraint \"business_tournament_date_order_a710e474\" on \"tournament\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "business_tournament_date_order_a710e474",
+        "table": "tournament"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"business_tournament_date_order_a710e474\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "business_tournament_date_order_a710e474",
+          "public",
+          "\"public\".\"tournament\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"business_tournament_date_order_a710e474\" on \"tournament\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"business_tournament_date_order_a710e474\"",
+        "sql": "ALTER TABLE \"public\".\"tournament\" ADD CONSTRAINT \"business_tournament_date_order_a710e474\" CHECK (end_date >= start_date)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"business_tournament_date_order_a710e474\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "business_tournament_date_order_a710e474",
+          "public",
+          "\"public\".\"tournament\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.tournament.business_tournament_entry_window_361db519",
+    "label": "Add check constraint \"business_tournament_entry_window_361db519\" on \"tournament\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "business_tournament_entry_window_361db519",
+        "table": "tournament"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"business_tournament_entry_window_361db519\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "business_tournament_entry_window_361db519",
+          "public",
+          "\"public\".\"tournament\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"business_tournament_entry_window_361db519\" on \"tournament\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"business_tournament_entry_window_361db519\"",
+        "sql": "ALTER TABLE \"public\".\"tournament\" ADD CONSTRAINT \"business_tournament_entry_window_361db519\" CHECK (entry_opens_at IS NULL OR entry_closes_at IS NULL OR entry_closes_at >= entry_opens_at)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"business_tournament_entry_window_361db519\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "business_tournament_entry_window_361db519",
+          "public",
+          "\"public\".\"tournament\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.tournament.business_tournament_match_minutes_14d50868",
+    "label": "Add check constraint \"business_tournament_match_minutes_14d50868\" on \"tournament\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "business_tournament_match_minutes_14d50868",
+        "table": "tournament"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"business_tournament_match_minutes_14d50868\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "business_tournament_match_minutes_14d50868",
+          "public",
+          "\"public\".\"tournament\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"business_tournament_match_minutes_14d50868\" on \"tournament\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"business_tournament_match_minutes_14d50868\"",
+        "sql": "ALTER TABLE \"public\".\"tournament\" ADD CONSTRAINT \"business_tournament_match_minutes_14d50868\" CHECK (default_match_minutes > 0)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"business_tournament_match_minutes_14d50868\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "business_tournament_match_minutes_14d50868",
+          "public",
+          "\"public\".\"tournament\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.tournament.business_tournament_rest_minutes_595ab066",
+    "label": "Add check constraint \"business_tournament_rest_minutes_595ab066\" on \"tournament\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "business_tournament_rest_minutes_595ab066",
+        "table": "tournament"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"business_tournament_rest_minutes_595ab066\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "business_tournament_rest_minutes_595ab066",
+          "public",
+          "\"public\".\"tournament\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"business_tournament_rest_minutes_595ab066\" on \"tournament\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"business_tournament_rest_minutes_595ab066\"",
+        "sql": "ALTER TABLE \"public\".\"tournament\" ADD CONSTRAINT \"business_tournament_rest_minutes_595ab066\" CHECK (default_rest_minutes >= 0)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"business_tournament_rest_minutes_595ab066\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "business_tournament_rest_minutes_595ab066",
+          "public",
+          "\"public\".\"tournament\"",
+          "c"
+        ]
+      }
+    ]
+  }
+]
