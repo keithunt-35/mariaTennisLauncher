@@ -4,6 +4,16 @@ set -eu
 : "${APP_DB_USER:?APP_DB_USER is required}"
 : "${APP_DB_PASSWORD:?APP_DB_PASSWORD is required}"
 
+if [ "$POSTGRES_USER" != "maria_tennis_owner" ]; then
+  printf '%s\n' "POSTGRES_USER must be maria_tennis_owner because migrations bind ownership to that role." >&2
+  exit 1
+fi
+
+if [ "$APP_DB_USER" != "maria_tennis_runtime" ]; then
+  printf '%s\n' "APP_DB_USER must be maria_tennis_runtime because migrations grant that fixed runtime role." >&2
+  exit 1
+fi
+
 psql \
   --username "$POSTGRES_USER" \
   --dbname "$POSTGRES_DB" \
@@ -27,16 +37,6 @@ SELECT format('GRANT USAGE ON SCHEMA prisma TO %I', :'app_db_user') \gexec
 SELECT format('GRANT SELECT ON ALL TABLES IN SCHEMA prisma TO %I', :'app_db_user') \gexec
 SELECT format(
   'ALTER DEFAULT PRIVILEGES FOR ROLE %I IN SCHEMA prisma GRANT SELECT ON TABLES TO %I',
-  current_user,
-  :'app_db_user'
-) \gexec
-SELECT format(
-  'ALTER DEFAULT PRIVILEGES FOR ROLE %I IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO %I',
-  current_user,
-  :'app_db_user'
-) \gexec
-SELECT format(
-  'ALTER DEFAULT PRIVILEGES FOR ROLE %I IN SCHEMA public GRANT USAGE, SELECT ON SEQUENCES TO %I',
   current_user,
   :'app_db_user'
 ) \gexec

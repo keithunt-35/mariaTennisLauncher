@@ -1333,23 +1333,38 @@ export default class M extends Migration<never, End> {
             sql: `GRANT USAGE ON SCHEMA public TO maria_tennis_runtime;
               GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO maria_tennis_runtime;
               GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO maria_tennis_runtime;
-              ALTER DEFAULT PRIVILEGES FOR ROLE maria_tennis_owner IN SCHEMA public
-                GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO maria_tennis_runtime;
-              ALTER DEFAULT PRIVILEGES FOR ROLE maria_tennis_owner IN SCHEMA public
-                GRANT USAGE, SELECT ON SEQUENCES TO maria_tennis_runtime;`,
+              REVOKE UPDATE, DELETE ON public.audit_log FROM maria_tennis_runtime;
+              REVOKE UPDATE, DELETE ON public.rule_revision FROM maria_tennis_runtime;
+              REVOKE DELETE ON public.outbox_event FROM maria_tennis_runtime;`,
           },
         ],
         postcheck: [
           {
-            description: 'runtime role has required table privileges',
+            description: 'runtime role has required general table privileges',
             sql: `SELECT COALESCE(bool_and(
               has_table_privilege('maria_tennis_runtime', format('%I.%I', schemaname, tablename), 'SELECT')
               AND has_table_privilege('maria_tennis_runtime', format('%I.%I', schemaname, tablename), 'INSERT')
-              AND has_table_privilege('maria_tennis_runtime', format('%I.%I', schemaname, tablename), 'UPDATE')
-              AND has_table_privilege('maria_tennis_runtime', format('%I.%I', schemaname, tablename), 'DELETE')
+              AND (
+                tablename IN ('audit_log', 'rule_revision')
+                OR has_table_privilege('maria_tennis_runtime', format('%I.%I', schemaname, tablename), 'UPDATE')
+              )
+              AND (
+                tablename IN ('audit_log', 'rule_revision', 'outbox_event')
+                OR has_table_privilege('maria_tennis_runtime', format('%I.%I', schemaname, tablename), 'DELETE')
+              )
             ), false) AS "result"
             FROM pg_catalog.pg_tables
             WHERE schemaname = 'public'`,
+          },
+          {
+            description: 'runtime role cannot mutate protected history',
+            sql: `SELECT
+              NOT has_table_privilege('maria_tennis_runtime', 'public.audit_log', 'UPDATE')
+              AND NOT has_table_privilege('maria_tennis_runtime', 'public.audit_log', 'DELETE')
+              AND NOT has_table_privilege('maria_tennis_runtime', 'public.rule_revision', 'UPDATE')
+              AND NOT has_table_privilege('maria_tennis_runtime', 'public.rule_revision', 'DELETE')
+              AND NOT has_table_privilege('maria_tennis_runtime', 'public.outbox_event', 'DELETE')
+              AS "result"`,
           },
         ],
       }),

@@ -4968,13 +4968,17 @@
     "execute": [
       {
         "description": "grant runtime table and sequence privileges",
-        "sql": "GRANT USAGE ON SCHEMA public TO maria_tennis_runtime;\n              GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO maria_tennis_runtime;\n              GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO maria_tennis_runtime;\n              ALTER DEFAULT PRIVILEGES FOR ROLE maria_tennis_owner IN SCHEMA public\n                GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO maria_tennis_runtime;\n              ALTER DEFAULT PRIVILEGES FOR ROLE maria_tennis_owner IN SCHEMA public\n                GRANT USAGE, SELECT ON SEQUENCES TO maria_tennis_runtime;"
+        "sql": "GRANT USAGE ON SCHEMA public TO maria_tennis_runtime;\n              GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO maria_tennis_runtime;\n              GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO maria_tennis_runtime;\n              REVOKE UPDATE, DELETE ON public.audit_log FROM maria_tennis_runtime;\n              REVOKE UPDATE, DELETE ON public.rule_revision FROM maria_tennis_runtime;\n              REVOKE DELETE ON public.outbox_event FROM maria_tennis_runtime;"
       }
     ],
     "postcheck": [
       {
-        "description": "runtime role has required table privileges",
-        "sql": "SELECT COALESCE(bool_and(\n              has_table_privilege('maria_tennis_runtime', format('%I.%I', schemaname, tablename), 'SELECT')\n              AND has_table_privilege('maria_tennis_runtime', format('%I.%I', schemaname, tablename), 'INSERT')\n              AND has_table_privilege('maria_tennis_runtime', format('%I.%I', schemaname, tablename), 'UPDATE')\n              AND has_table_privilege('maria_tennis_runtime', format('%I.%I', schemaname, tablename), 'DELETE')\n            ), false) AS \"result\"\n            FROM pg_catalog.pg_tables\n            WHERE schemaname = 'public'"
+        "description": "runtime role has required general table privileges",
+        "sql": "SELECT COALESCE(bool_and(\n              has_table_privilege('maria_tennis_runtime', format('%I.%I', schemaname, tablename), 'SELECT')\n              AND has_table_privilege('maria_tennis_runtime', format('%I.%I', schemaname, tablename), 'INSERT')\n              AND (\n                tablename IN ('audit_log', 'rule_revision')\n                OR has_table_privilege('maria_tennis_runtime', format('%I.%I', schemaname, tablename), 'UPDATE')\n              )\n              AND (\n                tablename IN ('audit_log', 'rule_revision', 'outbox_event')\n                OR has_table_privilege('maria_tennis_runtime', format('%I.%I', schemaname, tablename), 'DELETE')\n              )\n            ), false) AS \"result\"\n            FROM pg_catalog.pg_tables\n            WHERE schemaname = 'public'"
+      },
+      {
+        "description": "runtime role cannot mutate protected history",
+        "sql": "SELECT\n              NOT has_table_privilege('maria_tennis_runtime', 'public.audit_log', 'UPDATE')\n              AND NOT has_table_privilege('maria_tennis_runtime', 'public.audit_log', 'DELETE')\n              AND NOT has_table_privilege('maria_tennis_runtime', 'public.rule_revision', 'UPDATE')\n              AND NOT has_table_privilege('maria_tennis_runtime', 'public.rule_revision', 'DELETE')\n              AND NOT has_table_privilege('maria_tennis_runtime', 'public.outbox_event', 'DELETE')\n              AS \"result\""
       }
     ]
   }
