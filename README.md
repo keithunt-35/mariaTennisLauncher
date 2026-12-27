@@ -4,7 +4,7 @@ A local-first tennis tournament management platform for administrators, official
 
 ## Current status
 
-Phase 1 foundation work is in progress. This branch contains the Next.js application scaffold, strict TypeScript configuration, Tailwind CSS, linting, formatting, Vitest, and Playwright smoke coverage. Authentication, PostgreSQL, tournament records, and other product modules are not implemented in this branch.
+Phase 1 foundation work is in progress. This branch contains the Next.js application scaffold, strict TypeScript configuration, Tailwind CSS, linting, formatting, Vitest, Playwright smoke coverage, and a local PostgreSQL environment. Authentication, database schema, tournament records, and other product modules are not implemented in this branch.
 
 See:
 
@@ -19,6 +19,7 @@ See:
 
 - Node.js 22.22.2 or later in the Node 22 release line
 - npm 10.9 or later
+- Docker Desktop or another Docker Engine with Compose
 
 The repository pins Node.js 22.24.0 in `.nvmrc`. Run `nvm use` before installing dependencies.
 
@@ -27,6 +28,32 @@ The repository pins Node.js 22.24.0 in `.nvmrc`. Run `nvm use` before installing
 ```bash
 npm install
 ```
+
+## Local PostgreSQL
+
+Create your private environment file and review its local-only credentials:
+
+```bash
+cp .env.example .env
+```
+
+Start PostgreSQL and wait for its health check:
+
+```bash
+npm run db:up
+npm run db:check
+```
+
+Useful commands:
+
+```bash
+npm run db:status
+npm run db:logs
+npm run db:psql
+npm run db:down
+```
+
+`db:down` stops the container without deleting the named data volume. The database listens only on `127.0.0.1` by default. The current `DATABASE_URL` uses the local owner role for migrations and administration; the schema PR will introduce a separate least-privilege application role. Do not commit `.env` or use the example credentials outside local development.
 
 ## Run locally
 

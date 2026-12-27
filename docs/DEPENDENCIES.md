@@ -27,6 +27,16 @@ The versions below were checked against package engine/peer metadata and the doc
 | React Testing Library | 16.3.3 | Synchronous Server Component and Client Component tests. Async Server Components will use Playwright, per the bundled Next.js testing guide. |
 | Playwright | 1.66.1 | Desktop Chromium and Pixel 7 viewport smoke tests. |
 
+## Local database
+
+| Component | Version | Decision |
+|---|---:|---|
+| PostgreSQL | 18.7 | Pinned to the current minor release of the mature PostgreSQL 18 line. PostgreSQL 19.0 was released in November 2026, but the project avoids adopting a new database major before ORM and extension compatibility is exercised. PostgreSQL 18 remains supported through November 2030. |
+| Docker image | `postgres:18.7-alpine` | Official image pinned by immutable digest. PostgreSQL 18 stores its versioned data directory under a volume mounted at `/var/lib/postgresql`, following the official image guidance. |
+| Database timezone | UTC | Persist instants consistently; the application renders `Africa/Kampala` by default. |
+| Host exposure | `127.0.0.1` only | Prevents the development database from listening on external network interfaces by default. |
+| Initial role | Local owner only | `DATABASE_URL` is reserved for migrations/administration in this PR. The schema PR creates and tests a separate least-privilege application role before runtime database access is added. |
+
 ## Deferred compatibility decisions
 
 These packages are intentionally not installed by the scaffold PR:
