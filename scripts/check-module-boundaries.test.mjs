@@ -45,7 +45,8 @@ describe("module boundary checker", () => {
     expect(violations).toEqual([
       expect.objectContaining({
         importPath: "react",
-        reason: "Domain code cannot depend on frameworks or runtime APIs.",
+        reason:
+          "Domain code may import only its own domain or the shared kernel.",
       }),
     ]);
   });
