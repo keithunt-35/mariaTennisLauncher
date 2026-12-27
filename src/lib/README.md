@@ -1,5 +1,11 @@
 # Platform library
 
-This directory is reserved for small cross-cutting platform adapters and utilities. Tennis business rules belong to their owning module rather than this directory.
+This directory contains the deliberately small shared foundation:
 
-Allowed shared concepts are limited to opaque identifiers, money, UTC instants, pagination, typed results, correlation metadata, and framework adapters used by multiple presentation layers.
+- `shared-kernel`: opaque identifiers, integer money, pagination, and typed results;
+- `application`: framework-independent application error contracts;
+- `observability`: correlation context, structured logging, and secret redaction.
+
+Tennis rules belong to their owning module rather than this directory. Shared code must not become a miscellaneous utility collection.
+
+`server-logger.ts` is a server-only entry point. Browser-facing code must use safe DTOs and must never import server logging, database, authorization, or environment-access modules.

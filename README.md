@@ -4,7 +4,7 @@ A local-first tennis tournament management platform for administrators, official
 
 ## Current status
 
-Phase 1 foundation work is in progress. This branch contains the Next.js application scaffold, strict TypeScript configuration, Tailwind CSS, linting, formatting, Vitest, Playwright smoke coverage, and a local PostgreSQL environment. Authentication, database schema, tournament records, and other product modules are not implemented in this branch.
+Phase 1 foundation work is in progress. This branch contains the Next.js application scaffold, strict TypeScript configuration, Tailwind CSS, automated quality checks, a local PostgreSQL environment, shared kernel types, typed application errors, structured redacted logging, correlation context, and executable module-boundary enforcement. Authentication, database schema, tournament records, and other product modules are not implemented in this branch.
 
 See:
 
@@ -13,7 +13,8 @@ See:
 - [`DESIGN.md`](DESIGN.md) for architecture and data design;
 - [`TASKS.md`](TASKS.md) for delivery order;
 - [`ASSUMPTIONS.md`](ASSUMPTIONS.md) for approved defaults and open decisions;
-- [`docs/DEPENDENCIES.md`](docs/DEPENDENCIES.md) for the reviewed runtime and package baseline.
+- [`docs/DEPENDENCIES.md`](docs/DEPENDENCIES.md) for the reviewed runtime and package baseline;
+- [`docs/OBSERVABILITY.md`](docs/OBSERVABILITY.md) for error, correlation, and logging policy.
 
 ## Requirements
 
@@ -67,6 +68,7 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ```bash
 npm run format:check
+npm run boundaries
 npm run lint
 npm run typecheck
 npm test
@@ -97,7 +99,7 @@ Playwright checks desktop Chromium and a mobile Chrome viewport.
 
 ## Architecture boundaries
 
-Product code belongs under `src/modules/<module>` and separates domain, application, infrastructure, and presentation concerns. Domain logic must remain independent of Next.js, React, Prisma, and Auth.js. Shared presentation components belong in `src/components`; small platform utilities belong in `src/lib`.
+Product code belongs under `src/modules/<module>` and separates domain, application, infrastructure, presentation, and explicit contract concerns. Domain logic must remain independent of Next.js, React, Prisma, Auth.js, and Node runtime APIs. `npm run boundaries` enforces these dependency rules. Shared presentation components belong in `src/components`; the deliberately small shared kernel, typed application errors, and correlation-aware server logging belong in `src/lib`.
 
 ## Local defaults
 
