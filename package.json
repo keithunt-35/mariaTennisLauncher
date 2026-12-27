@@ -21,6 +21,12 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
+    "db:up": "bash scripts/db/compose.sh up --detach --wait db",
+    "db:down": "bash scripts/db/compose.sh down",
+    "db:status": "bash scripts/db/compose.sh ps",
+    "db:logs": "bash scripts/db/compose.sh logs --follow db",
+    "db:check": "bash scripts/db/check.sh",
+    "db:psql": "bash scripts/db/psql.sh",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm run test && npm run build"
   },
   "dependencies": {
