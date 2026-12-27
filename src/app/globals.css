@@ -1,0 +1,66 @@
+@import "tailwindcss";
+
+:root {
+  --canvas: #f4f1e8;
+  --off-white: #faf9f5;
+  --ink: #17201c;
+  --charcoal: #26312c;
+  --muted: #5d6a64;
+  --deep-green: #053627;
+  --forest: #176b4d;
+  --court-blue: #256c84;
+  --tennis-yellow: #d2e835;
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-off-white: var(--off-white);
+  --color-ink: var(--ink);
+  --color-charcoal: var(--charcoal);
+  --color-muted: var(--muted);
+  --color-deep-green: var(--deep-green);
+  --color-forest: var(--forest);
+  --color-court-blue: var(--court-blue);
+  --color-tennis-yellow: var(--tennis-yellow);
+  --font-sans: Arial, Helvetica, system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  background: var(--canvas);
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: Arial, Helvetica, system-ui, sans-serif;
+}
+
+::selection {
+  background: var(--tennis-yellow);
+  color: var(--deep-green);
+}
+
+.court-glow {
+  position: fixed;
+  inset: -25% -20% auto auto;
+  width: min(70rem, 100vw);
+  height: min(70rem, 100vw);
+  border-radius: 9999px;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.45) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.45) 1px, transparent 1px),
+    radial-gradient(circle, rgba(37, 108, 132, 0.22), transparent 68%);
+  background-size:
+    7rem 7rem,
+    7rem 7rem,
+    auto;
+  pointer-events: none;
+  transform: rotate(-12deg);
+}
