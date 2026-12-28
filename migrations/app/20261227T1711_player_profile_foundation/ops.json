@@ -1,0 +1,1914 @@
+[
+  {
+    "id": "table.club",
+    "label": "Create table \"club\"",
+    "summary": "Creates table \"club\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "club"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"club\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"club\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"club\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"club\"",
+        "sql": "CREATE TABLE \"public\".\"club\" (\n  \"created_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"is_active\" bool DEFAULT true NOT NULL,\n  \"name\" text NOT NULL,\n  \"normalized_name\" text NOT NULL,\n  \"organization_id\" uuid NOT NULL,\n  \"updated_at\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"organization_id\", \"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"club\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"club\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"club\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.competitor",
+    "label": "Create table \"competitor\"",
+    "summary": "Creates table \"competitor\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "competitor"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"competitor\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"competitor\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"competitor\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"competitor\"",
+        "sql": "CREATE TABLE \"public\".\"competitor\" (\n  \"created_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"display_name\" text NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"kind\" text NOT NULL,\n  \"organization_id\" uuid NOT NULL,\n  \"player_profile_id\" uuid,\n  \"updated_at\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"organization_id\", \"id\"),\n  CONSTRAINT \"business_competitor_kind_f126494f\" CHECK ((kind = 'individual' AND player_profile_id IS NOT NULL) OR (kind = 'team' AND player_profile_id IS NULL)),\n  CONSTRAINT \"competitor_kind_check_98d3cb42\" CHECK (\"kind\" IN ('individual', 'team'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"competitor\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"competitor\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"competitor\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.guardian_consent",
+    "label": "Create table \"guardian_consent\"",
+    "summary": "Creates table \"guardian_consent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "guardian_consent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"guardian_consent\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"guardian_consent\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"guardian_consent\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"guardian_consent\"",
+        "sql": "CREATE TABLE \"public\".\"guardian_consent\" (\n  \"created_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"granted_at\" timestamptz(3),\n  \"guardian_email\" text,\n  \"guardian_name\" text NOT NULL,\n  \"guardian_phone\" text,\n  \"id\" uuid NOT NULL,\n  \"organization_id\" uuid NOT NULL,\n  \"player_profile_id\" uuid NOT NULL,\n  \"revoked_at\" timestamptz(3),\n  \"status\" text DEFAULT 'pending' NOT NULL,\n  \"updated_at\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"organization_id\", \"id\"),\n  CONSTRAINT \"guardian_consent_status_check_233cb194\" CHECK (\"status\" IN ('pending', 'granted', 'revoked'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"guardian_consent\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"guardian_consent\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"guardian_consent\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.player_profile",
+    "label": "Create table \"player_profile\"",
+    "summary": "Creates table \"player_profile\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "player_profile"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"player_profile\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"player_profile\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"player_profile\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"player_profile\"",
+        "sql": "CREATE TABLE \"public\".\"player_profile\" (\n  \"biography\" text,\n  \"club_id\" uuid,\n  \"country_code\" text,\n  \"created_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"date_of_birth\" date,\n  \"email\" text,\n  \"emergency_contact_name\" text,\n  \"emergency_contact_phone\" text,\n  \"first_name\" text NOT NULL,\n  \"gender\" text,\n  \"id\" uuid NOT NULL,\n  \"is_active\" bool DEFAULT true NOT NULL,\n  \"is_public\" bool DEFAULT false NOT NULL,\n  \"last_name\" text NOT NULL,\n  \"normalized_email\" text,\n  \"organization_id\" uuid NOT NULL,\n  \"phone\" text,\n  \"photograph_path\" text,\n  \"playing_hand\" text,\n  \"updated_at\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"organization_id\", \"id\"),\n  CONSTRAINT \"player_profile_gender_check_980b96f3\" CHECK (\"gender\" IN ('male', 'female', 'non_binary', 'undisclosed')),\n  CONSTRAINT \"player_profile_playing_hand_check_971396ef\" CHECK (\"playing_hand\" IN ('left', 'right'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"player_profile\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"player_profile\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"player_profile\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.roster_member",
+    "label": "Create table \"roster_member\"",
+    "summary": "Creates table \"roster_member\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "roster_member"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"roster_member\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"roster_member\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"roster_member\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"roster_member\"",
+        "sql": "CREATE TABLE \"public\".\"roster_member\" (\n  \"created_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"organization_id\" uuid NOT NULL,\n  \"player_profile_id\" uuid NOT NULL,\n  \"position\" int4 NOT NULL,\n  \"roster_revision_id\" uuid NOT NULL,\n  PRIMARY KEY (\"organization_id\", \"roster_revision_id\", \"player_profile_id\"),\n  CONSTRAINT \"business_roster_member_position_4dfe36f4\" CHECK (position > 0)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"roster_member\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"roster_member\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"roster_member\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.roster_revision",
+    "label": "Create table \"roster_revision\"",
+    "summary": "Creates table \"roster_revision\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "roster_revision"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"roster_revision\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"roster_revision\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"roster_revision\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"roster_revision\"",
+        "sql": "CREATE TABLE \"public\".\"roster_revision\" (\n  \"competitor_id\" uuid NOT NULL,\n  \"confirmed_at\" timestamptz(3),\n  \"created_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"organization_id\" uuid NOT NULL,\n  \"version\" int4 NOT NULL,\n  PRIMARY KEY (\"organization_id\", \"id\"),\n  CONSTRAINT \"business_roster_revision_version_341aaa74\" CHECK (version > 0)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"roster_revision\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"roster_revision\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"roster_revision\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.user_player_link",
+    "label": "Create table \"user_player_link\"",
+    "summary": "Creates table \"user_player_link\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "user_player_link"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"user_player_link\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"user_player_link\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"user_player_link\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"user_player_link\"",
+        "sql": "CREATE TABLE \"public\".\"user_player_link\" (\n  \"created_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"organization_id\" uuid NOT NULL,\n  \"player_profile_id\" uuid NOT NULL,\n  \"reviewed_at\" timestamptz(3),\n  \"status\" text DEFAULT 'pending' NOT NULL,\n  \"updated_at\" timestamptz(3) NOT NULL,\n  \"user_id\" uuid NOT NULL,\n  PRIMARY KEY (\"organization_id\", \"user_id\", \"player_profile_id\"),\n  CONSTRAINT \"user_player_link_status_check_c014b0cd\" CHECK (\"status\" IN ('pending', 'accepted', 'rejected', 'revoked'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"user_player_link\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"user_player_link\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"user_player_link\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.club.club_organization_id_normalized_name_key",
+    "label": "Add unique constraint on \"club\" (organization_id, normalized_name)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "club_organization_id_normalized_name_key",
+        "table": "club"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"club_organization_id_normalized_name_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "club_organization_id_normalized_name_key",
+          "public",
+          "\"public\".\"club\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"club_organization_id_normalized_name_key\" on \"club\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"club_organization_id_normalized_name_key\"",
+        "sql": "ALTER TABLE \"public\".\"club\" ADD CONSTRAINT \"club_organization_id_normalized_name_key\" UNIQUE (\"organization_id\", \"normalized_name\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"club_organization_id_normalized_name_key\" exists on (organization_id, normalized_name)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "club_organization_id_normalized_name_key",
+          "public",
+          "\"public\".\"club\"",
+          "u",
+          "[\"organization_id\",\"normalized_name\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.competitor.competitor_organization_id_player_profile_id_key",
+    "label": "Add unique constraint on \"competitor\" (organization_id, player_profile_id)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "competitor_organization_id_player_profile_id_key",
+        "table": "competitor"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"competitor_organization_id_player_profile_id_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "competitor_organization_id_player_profile_id_key",
+          "public",
+          "\"public\".\"competitor\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"competitor_organization_id_player_profile_id_key\" on \"competitor\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"competitor_organization_id_player_profile_id_key\"",
+        "sql": "ALTER TABLE \"public\".\"competitor\" ADD CONSTRAINT \"competitor_organization_id_player_profile_id_key\" UNIQUE (\"organization_id\", \"player_profile_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"competitor_organization_id_player_profile_id_key\" exists on (organization_id, player_profile_id)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "competitor_organization_id_player_profile_id_key",
+          "public",
+          "\"public\".\"competitor\"",
+          "u",
+          "[\"organization_id\",\"player_profile_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.player_profile.player_profile_organization_id_normalized_email_key",
+    "label": "Add unique constraint on \"player_profile\" (organization_id, normalized_email)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "player_profile_organization_id_normalized_email_key",
+        "table": "player_profile"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"player_profile_organization_id_normalized_email_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "player_profile_organization_id_normalized_email_key",
+          "public",
+          "\"public\".\"player_profile\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"player_profile_organization_id_normalized_email_key\" on \"player_profile\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"player_profile_organization_id_normalized_email_key\"",
+        "sql": "ALTER TABLE \"public\".\"player_profile\" ADD CONSTRAINT \"player_profile_organization_id_normalized_email_key\" UNIQUE (\"organization_id\", \"normalized_email\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"player_profile_organization_id_normalized_email_key\" exists on (organization_id, normalized_email)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "player_profile_organization_id_normalized_email_key",
+          "public",
+          "\"public\".\"player_profile\"",
+          "u",
+          "[\"organization_id\",\"normalized_email\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.roster_member.roster_member_organization_id_roster_revision_id_position_key",
+    "label": "Add unique constraint on \"roster_member\" (organization_id, roster_revision_id, position)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "roster_member_organization_id_roster_revision_id_position_key",
+        "table": "roster_member"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"roster_member_organization_id_roster_revision_id_position_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "roster_member_organization_id_roster_revision_id_position_key",
+          "public",
+          "\"public\".\"roster_member\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"roster_member_organization_id_roster_revision_id_position_key\" on \"roster_member\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"roster_member_organization_id_roster_revision_id_position_key\"",
+        "sql": "ALTER TABLE \"public\".\"roster_member\" ADD CONSTRAINT \"roster_member_organization_id_roster_revision_id_position_key\" UNIQUE (\"organization_id\", \"roster_revision_id\", \"position\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"roster_member_organization_id_roster_revision_id_position_key\" exists on (organization_id, roster_revision_id, position)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "roster_member_organization_id_roster_revision_id_position_key",
+          "public",
+          "\"public\".\"roster_member\"",
+          "u",
+          "[\"organization_id\",\"roster_revision_id\",\"position\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.roster_revision.roster_revision_organization_id_competitor_id_version_key",
+    "label": "Add unique constraint on \"roster_revision\" (organization_id, competitor_id, version)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "roster_revision_organization_id_competitor_id_version_key",
+        "table": "roster_revision"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"roster_revision_organization_id_competitor_id_version_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "roster_revision_organization_id_competitor_id_version_key",
+          "public",
+          "\"public\".\"roster_revision\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"roster_revision_organization_id_competitor_id_version_key\" on \"roster_revision\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"roster_revision_organization_id_competitor_id_version_key\"",
+        "sql": "ALTER TABLE \"public\".\"roster_revision\" ADD CONSTRAINT \"roster_revision_organization_id_competitor_id_version_key\" UNIQUE (\"organization_id\", \"competitor_id\", \"version\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"roster_revision_organization_id_competitor_id_version_key\" exists on (organization_id, competitor_id, version)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "roster_revision_organization_id_competitor_id_version_key",
+          "public",
+          "\"public\".\"roster_revision\"",
+          "u",
+          "[\"organization_id\",\"competitor_id\",\"version\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.user_player_link.user_player_link_organization_id_player_profile_id_key",
+    "label": "Add unique constraint on \"user_player_link\" (organization_id, player_profile_id)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "user_player_link_organization_id_player_profile_id_key",
+        "table": "user_player_link"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"user_player_link_organization_id_player_profile_id_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "user_player_link_organization_id_player_profile_id_key",
+          "public",
+          "\"public\".\"user_player_link\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"user_player_link_organization_id_player_profile_id_key\" on \"user_player_link\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"user_player_link_organization_id_player_profile_id_key\"",
+        "sql": "ALTER TABLE \"public\".\"user_player_link\" ADD CONSTRAINT \"user_player_link_organization_id_player_profile_id_key\" UNIQUE (\"organization_id\", \"player_profile_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"user_player_link_organization_id_player_profile_id_key\" exists on (organization_id, player_profile_id)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "user_player_link_organization_id_player_profile_id_key",
+          "public",
+          "\"public\".\"user_player_link\"",
+          "u",
+          "[\"organization_id\",\"player_profile_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.user_player_link.user_player_link_organization_id_user_id_key",
+    "label": "Add unique constraint on \"user_player_link\" (organization_id, user_id)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "user_player_link_organization_id_user_id_key",
+        "table": "user_player_link"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"user_player_link_organization_id_user_id_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "user_player_link_organization_id_user_id_key",
+          "public",
+          "\"public\".\"user_player_link\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"user_player_link_organization_id_user_id_key\" on \"user_player_link\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"user_player_link_organization_id_user_id_key\"",
+        "sql": "ALTER TABLE \"public\".\"user_player_link\" ADD CONSTRAINT \"user_player_link_organization_id_user_id_key\" UNIQUE (\"organization_id\", \"user_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"user_player_link_organization_id_user_id_key\" exists on (organization_id, user_id)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "user_player_link_organization_id_user_id_key",
+          "public",
+          "\"public\".\"user_player_link\"",
+          "u",
+          "[\"organization_id\",\"user_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.club.club_organization_id_idx_1a5cd3f5",
+    "label": "Create index \"club_organization_id_idx_1a5cd3f5\" on \"club\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "club_organization_id_idx_1a5cd3f5",
+        "table": "club"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"club_organization_id_idx_1a5cd3f5\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"club_organization_id_idx_1a5cd3f5\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"club_organization_id_idx_1a5cd3f5\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"club_organization_id_idx_1a5cd3f5\"",
+        "sql": "CREATE INDEX \"club_organization_id_idx_1a5cd3f5\" ON \"public\".\"club\" (\"organization_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"club_organization_id_idx_1a5cd3f5\" exists on \"club\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"club_organization_id_idx_1a5cd3f5\"",
+          "i",
+          "I",
+          "\"public\".\"club\"",
+          "btree",
+          "[\"organization_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.competitor.competitor_organization_id_idx_1a5cd3f5",
+    "label": "Create index \"competitor_organization_id_idx_1a5cd3f5\" on \"competitor\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "competitor_organization_id_idx_1a5cd3f5",
+        "table": "competitor"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"competitor_organization_id_idx_1a5cd3f5\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"competitor_organization_id_idx_1a5cd3f5\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"competitor_organization_id_idx_1a5cd3f5\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"competitor_organization_id_idx_1a5cd3f5\"",
+        "sql": "CREATE INDEX \"competitor_organization_id_idx_1a5cd3f5\" ON \"public\".\"competitor\" (\"organization_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"competitor_organization_id_idx_1a5cd3f5\" exists on \"competitor\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"competitor_organization_id_idx_1a5cd3f5\"",
+          "i",
+          "I",
+          "\"public\".\"competitor\"",
+          "btree",
+          "[\"organization_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.guardian_consent.guardian_consent_organization_id_idx_1a5cd3f5",
+    "label": "Create index \"guardian_consent_organization_id_idx_1a5cd3f5\" on \"guardian_consent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "guardian_consent_organization_id_idx_1a5cd3f5",
+        "table": "guardian_consent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"guardian_consent_organization_id_idx_1a5cd3f5\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"guardian_consent_organization_id_idx_1a5cd3f5\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"guardian_consent_organization_id_idx_1a5cd3f5\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"guardian_consent_organization_id_idx_1a5cd3f5\"",
+        "sql": "CREATE INDEX \"guardian_consent_organization_id_idx_1a5cd3f5\" ON \"public\".\"guardian_consent\" (\"organization_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"guardian_consent_organization_id_idx_1a5cd3f5\" exists on \"guardian_consent\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"guardian_consent_organization_id_idx_1a5cd3f5\"",
+          "i",
+          "I",
+          "\"public\".\"guardian_consent\"",
+          "btree",
+          "[\"organization_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.guardian_consent.guardian_consent_organization_id_player_profile_id_idx_98b267b7",
+    "label": "Create index \"guardian_consent_organization_id_player_profile_id_idx_98b267b7\" on \"guardian_consent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "guardian_consent_organization_id_player_profile_id_idx_98b267b7",
+        "table": "guardian_consent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"guardian_consent_organization_id_player_profile_id_idx_98b267b7\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"guardian_consent_organization_id_player_profile_id_idx_98b267b7\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"guardian_consent_organization_id_player_profile_id_idx_98b267b7\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"guardian_consent_organization_id_player_profile_id_idx_98b267b7\"",
+        "sql": "CREATE INDEX \"guardian_consent_organization_id_player_profile_id_idx_98b267b7\" ON \"public\".\"guardian_consent\" (\"organization_id\", \"player_profile_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"guardian_consent_organization_id_player_profile_id_idx_98b267b7\" exists on \"guardian_consent\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"guardian_consent_organization_id_player_profile_id_idx_98b267b7\"",
+          "i",
+          "I",
+          "\"public\".\"guardian_consent\"",
+          "btree",
+          "[\"organization_id\",\"player_profile_id\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.guardian_consent.guardian_player_status_idx",
+    "label": "Create index \"guardian_player_status_idx\" on \"guardian_consent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "guardian_player_status_idx",
+        "table": "guardian_consent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"guardian_player_status_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"guardian_player_status_idx\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"guardian_player_status_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"guardian_player_status_idx\"",
+        "sql": "CREATE INDEX \"guardian_player_status_idx\" ON \"public\".\"guardian_consent\" (\"organization_id\", \"player_profile_id\", \"status\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"guardian_player_status_idx\" exists on \"guardian_consent\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"guardian_player_status_idx\"",
+          "i",
+          "I",
+          "\"public\".\"guardian_consent\"",
+          "btree",
+          "[\"organization_id\",\"player_profile_id\",\"status\"]",
+          "[0,0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.player_profile.player_name_idx",
+    "label": "Create index \"player_name_idx\" on \"player_profile\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "player_name_idx",
+        "table": "player_profile"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"player_name_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"player_name_idx\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"player_name_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"player_name_idx\"",
+        "sql": "CREATE INDEX \"player_name_idx\" ON \"public\".\"player_profile\" (\"organization_id\", \"last_name\", \"first_name\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"player_name_idx\" exists on \"player_profile\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"player_name_idx\"",
+          "i",
+          "I",
+          "\"public\".\"player_profile\"",
+          "btree",
+          "[\"organization_id\",\"last_name\",\"first_name\"]",
+          "[0,0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.player_profile.player_profile_organization_id_club_id_idx_651df98c",
+    "label": "Create index \"player_profile_organization_id_club_id_idx_651df98c\" on \"player_profile\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "player_profile_organization_id_club_id_idx_651df98c",
+        "table": "player_profile"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"player_profile_organization_id_club_id_idx_651df98c\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"player_profile_organization_id_club_id_idx_651df98c\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"player_profile_organization_id_club_id_idx_651df98c\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"player_profile_organization_id_club_id_idx_651df98c\"",
+        "sql": "CREATE INDEX \"player_profile_organization_id_club_id_idx_651df98c\" ON \"public\".\"player_profile\" (\"organization_id\", \"club_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"player_profile_organization_id_club_id_idx_651df98c\" exists on \"player_profile\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"player_profile_organization_id_club_id_idx_651df98c\"",
+          "i",
+          "I",
+          "\"public\".\"player_profile\"",
+          "btree",
+          "[\"organization_id\",\"club_id\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.player_profile.player_profile_organization_id_idx_1a5cd3f5",
+    "label": "Create index \"player_profile_organization_id_idx_1a5cd3f5\" on \"player_profile\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "player_profile_organization_id_idx_1a5cd3f5",
+        "table": "player_profile"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"player_profile_organization_id_idx_1a5cd3f5\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"player_profile_organization_id_idx_1a5cd3f5\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"player_profile_organization_id_idx_1a5cd3f5\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"player_profile_organization_id_idx_1a5cd3f5\"",
+        "sql": "CREATE INDEX \"player_profile_organization_id_idx_1a5cd3f5\" ON \"public\".\"player_profile\" (\"organization_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"player_profile_organization_id_idx_1a5cd3f5\" exists on \"player_profile\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"player_profile_organization_id_idx_1a5cd3f5\"",
+          "i",
+          "I",
+          "\"public\".\"player_profile\"",
+          "btree",
+          "[\"organization_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.roster_member.roster_member_organization_id_player_profile_id_idx_98b267b7",
+    "label": "Create index \"roster_member_organization_id_player_profile_id_idx_98b267b7\" on \"roster_member\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "roster_member_organization_id_player_profile_id_idx_98b267b7",
+        "table": "roster_member"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"roster_member_organization_id_player_profile_id_idx_98b267b7\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"roster_member_organization_id_player_profile_id_idx_98b267b7\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"roster_member_organization_id_player_profile_id_idx_98b267b7\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"roster_member_organization_id_player_profile_id_idx_98b267b7\"",
+        "sql": "CREATE INDEX \"roster_member_organization_id_player_profile_id_idx_98b267b7\" ON \"public\".\"roster_member\" (\"organization_id\", \"player_profile_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"roster_member_organization_id_player_profile_id_idx_98b267b7\" exists on \"roster_member\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"roster_member_organization_id_player_profile_id_idx_98b267b7\"",
+          "i",
+          "I",
+          "\"public\".\"roster_member\"",
+          "btree",
+          "[\"organization_id\",\"player_profile_id\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.roster_member.roster_member_organization_id_roster_revision_id_idx_4f3b9f2c",
+    "label": "Create index \"roster_member_organization_id_roster_revision_id_idx_4f3b9f2c\" on \"roster_member\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "roster_member_organization_id_roster_revision_id_idx_4f3b9f2c",
+        "table": "roster_member"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"roster_member_organization_id_roster_revision_id_idx_4f3b9f2c\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"roster_member_organization_id_roster_revision_id_idx_4f3b9f2c\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"roster_member_organization_id_roster_revision_id_idx_4f3b9f2c\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"roster_member_organization_id_roster_revision_id_idx_4f3b9f2c\"",
+        "sql": "CREATE INDEX \"roster_member_organization_id_roster_revision_id_idx_4f3b9f2c\" ON \"public\".\"roster_member\" (\"organization_id\", \"roster_revision_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"roster_member_organization_id_roster_revision_id_idx_4f3b9f2c\" exists on \"roster_member\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"roster_member_organization_id_roster_revision_id_idx_4f3b9f2c\"",
+          "i",
+          "I",
+          "\"public\".\"roster_member\"",
+          "btree",
+          "[\"organization_id\",\"roster_revision_id\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.roster_revision.roster_revision_organization_id_competitor_id_idx_07be5bd1",
+    "label": "Create index \"roster_revision_organization_id_competitor_id_idx_07be5bd1\" on \"roster_revision\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "roster_revision_organization_id_competitor_id_idx_07be5bd1",
+        "table": "roster_revision"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"roster_revision_organization_id_competitor_id_idx_07be5bd1\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"roster_revision_organization_id_competitor_id_idx_07be5bd1\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"roster_revision_organization_id_competitor_id_idx_07be5bd1\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"roster_revision_organization_id_competitor_id_idx_07be5bd1\"",
+        "sql": "CREATE INDEX \"roster_revision_organization_id_competitor_id_idx_07be5bd1\" ON \"public\".\"roster_revision\" (\"organization_id\", \"competitor_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"roster_revision_organization_id_competitor_id_idx_07be5bd1\" exists on \"roster_revision\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"roster_revision_organization_id_competitor_id_idx_07be5bd1\"",
+          "i",
+          "I",
+          "\"public\".\"roster_revision\"",
+          "btree",
+          "[\"organization_id\",\"competitor_id\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.user_player_link.user_player_link_user_id_idx_6c952402",
+    "label": "Create index \"user_player_link_user_id_idx_6c952402\" on \"user_player_link\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "user_player_link_user_id_idx_6c952402",
+        "table": "user_player_link"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"user_player_link_user_id_idx_6c952402\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"user_player_link_user_id_idx_6c952402\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"user_player_link_user_id_idx_6c952402\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"user_player_link_user_id_idx_6c952402\"",
+        "sql": "CREATE INDEX \"user_player_link_user_id_idx_6c952402\" ON \"public\".\"user_player_link\" (\"user_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"user_player_link_user_id_idx_6c952402\" exists on \"user_player_link\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"user_player_link_user_id_idx_6c952402\"",
+          "i",
+          "I",
+          "\"public\".\"user_player_link\"",
+          "btree",
+          "[\"user_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.club.club_organization_id_fkey",
+    "label": "Add foreign key \"club_organization_id_fkey\" on \"club\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "club_organization_id_fkey",
+        "table": "club"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"club_organization_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "club_organization_id_fkey",
+          "public",
+          "\"public\".\"club\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"club_organization_id_fkey\" on \"club\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"club_organization_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"club\"\nADD CONSTRAINT \"club_organization_id_fkey\"\nFOREIGN KEY (\"organization_id\")\nREFERENCES \"public\".\"organization\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"club_organization_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "club_organization_id_fkey",
+          "public",
+          "\"public\".\"club\"",
+          "f",
+          "[\"organization_id\"]",
+          "\"public\".\"organization\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.competitor.competitor_organization_id_fkey",
+    "label": "Add foreign key \"competitor_organization_id_fkey\" on \"competitor\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "competitor_organization_id_fkey",
+        "table": "competitor"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"competitor_organization_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "competitor_organization_id_fkey",
+          "public",
+          "\"public\".\"competitor\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"competitor_organization_id_fkey\" on \"competitor\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"competitor_organization_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"competitor\"\nADD CONSTRAINT \"competitor_organization_id_fkey\"\nFOREIGN KEY (\"organization_id\")\nREFERENCES \"public\".\"organization\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"competitor_organization_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "competitor_organization_id_fkey",
+          "public",
+          "\"public\".\"competitor\"",
+          "f",
+          "[\"organization_id\"]",
+          "\"public\".\"organization\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.competitor.competitor_organization_id_player_profile_id_fkey",
+    "label": "Add foreign key \"competitor_organization_id_player_profile_id_fkey\" on \"competitor\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "competitor_organization_id_player_profile_id_fkey",
+        "table": "competitor"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"competitor_organization_id_player_profile_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "competitor_organization_id_player_profile_id_fkey",
+          "public",
+          "\"public\".\"competitor\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"competitor_organization_id_player_profile_id_fkey\" on \"competitor\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"competitor_organization_id_player_profile_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"competitor\"\nADD CONSTRAINT \"competitor_organization_id_player_profile_id_fkey\"\nFOREIGN KEY (\"organization_id\", \"player_profile_id\")\nREFERENCES \"public\".\"player_profile\" (\"organization_id\", \"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"competitor_organization_id_player_profile_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "competitor_organization_id_player_profile_id_fkey",
+          "public",
+          "\"public\".\"competitor\"",
+          "f",
+          "[\"organization_id\",\"player_profile_id\"]",
+          "\"public\".\"player_profile\"",
+          "[\"organization_id\",\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.guardian_consent.guardian_consent_organization_id_fkey",
+    "label": "Add foreign key \"guardian_consent_organization_id_fkey\" on \"guardian_consent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "guardian_consent_organization_id_fkey",
+        "table": "guardian_consent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"guardian_consent_organization_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "guardian_consent_organization_id_fkey",
+          "public",
+          "\"public\".\"guardian_consent\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"guardian_consent_organization_id_fkey\" on \"guardian_consent\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"guardian_consent_organization_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"guardian_consent\"\nADD CONSTRAINT \"guardian_consent_organization_id_fkey\"\nFOREIGN KEY (\"organization_id\")\nREFERENCES \"public\".\"organization\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"guardian_consent_organization_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "guardian_consent_organization_id_fkey",
+          "public",
+          "\"public\".\"guardian_consent\"",
+          "f",
+          "[\"organization_id\"]",
+          "\"public\".\"organization\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.guardian_consent.guardian_consent_organization_id_player_profile_id_fkey",
+    "label": "Add foreign key \"guardian_consent_organization_id_player_profile_id_fkey\" on \"guardian_consent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "guardian_consent_organization_id_player_profile_id_fkey",
+        "table": "guardian_consent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"guardian_consent_organization_id_player_profile_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "guardian_consent_organization_id_player_profile_id_fkey",
+          "public",
+          "\"public\".\"guardian_consent\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"guardian_consent_organization_id_player_profile_id_fkey\" on \"guardian_consent\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"guardian_consent_organization_id_player_profile_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"guardian_consent\"\nADD CONSTRAINT \"guardian_consent_organization_id_player_profile_id_fkey\"\nFOREIGN KEY (\"organization_id\", \"player_profile_id\")\nREFERENCES \"public\".\"player_profile\" (\"organization_id\", \"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"guardian_consent_organization_id_player_profile_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "guardian_consent_organization_id_player_profile_id_fkey",
+          "public",
+          "\"public\".\"guardian_consent\"",
+          "f",
+          "[\"organization_id\",\"player_profile_id\"]",
+          "\"public\".\"player_profile\"",
+          "[\"organization_id\",\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.player_profile.player_profile_organization_id_club_id_fkey",
+    "label": "Add foreign key \"player_profile_organization_id_club_id_fkey\" on \"player_profile\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "player_profile_organization_id_club_id_fkey",
+        "table": "player_profile"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"player_profile_organization_id_club_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "player_profile_organization_id_club_id_fkey",
+          "public",
+          "\"public\".\"player_profile\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"player_profile_organization_id_club_id_fkey\" on \"player_profile\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"player_profile_organization_id_club_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"player_profile\"\nADD CONSTRAINT \"player_profile_organization_id_club_id_fkey\"\nFOREIGN KEY (\"organization_id\", \"club_id\")\nREFERENCES \"public\".\"club\" (\"organization_id\", \"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"player_profile_organization_id_club_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "player_profile_organization_id_club_id_fkey",
+          "public",
+          "\"public\".\"player_profile\"",
+          "f",
+          "[\"organization_id\",\"club_id\"]",
+          "\"public\".\"club\"",
+          "[\"organization_id\",\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.player_profile.player_profile_organization_id_fkey",
+    "label": "Add foreign key \"player_profile_organization_id_fkey\" on \"player_profile\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "player_profile_organization_id_fkey",
+        "table": "player_profile"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"player_profile_organization_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "player_profile_organization_id_fkey",
+          "public",
+          "\"public\".\"player_profile\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"player_profile_organization_id_fkey\" on \"player_profile\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"player_profile_organization_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"player_profile\"\nADD CONSTRAINT \"player_profile_organization_id_fkey\"\nFOREIGN KEY (\"organization_id\")\nREFERENCES \"public\".\"organization\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"player_profile_organization_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "player_profile_organization_id_fkey",
+          "public",
+          "\"public\".\"player_profile\"",
+          "f",
+          "[\"organization_id\"]",
+          "\"public\".\"organization\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.roster_member.roster_member_organization_id_player_profile_id_fkey",
+    "label": "Add foreign key \"roster_member_organization_id_player_profile_id_fkey\" on \"roster_member\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "roster_member_organization_id_player_profile_id_fkey",
+        "table": "roster_member"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"roster_member_organization_id_player_profile_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "roster_member_organization_id_player_profile_id_fkey",
+          "public",
+          "\"public\".\"roster_member\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"roster_member_organization_id_player_profile_id_fkey\" on \"roster_member\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"roster_member_organization_id_player_profile_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"roster_member\"\nADD CONSTRAINT \"roster_member_organization_id_player_profile_id_fkey\"\nFOREIGN KEY (\"organization_id\", \"player_profile_id\")\nREFERENCES \"public\".\"player_profile\" (\"organization_id\", \"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"roster_member_organization_id_player_profile_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "roster_member_organization_id_player_profile_id_fkey",
+          "public",
+          "\"public\".\"roster_member\"",
+          "f",
+          "[\"organization_id\",\"player_profile_id\"]",
+          "\"public\".\"player_profile\"",
+          "[\"organization_id\",\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.roster_member.roster_member_organization_id_roster_revision_id_fkey",
+    "label": "Add foreign key \"roster_member_organization_id_roster_revision_id_fkey\" on \"roster_member\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "roster_member_organization_id_roster_revision_id_fkey",
+        "table": "roster_member"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"roster_member_organization_id_roster_revision_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "roster_member_organization_id_roster_revision_id_fkey",
+          "public",
+          "\"public\".\"roster_member\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"roster_member_organization_id_roster_revision_id_fkey\" on \"roster_member\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"roster_member_organization_id_roster_revision_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"roster_member\"\nADD CONSTRAINT \"roster_member_organization_id_roster_revision_id_fkey\"\nFOREIGN KEY (\"organization_id\", \"roster_revision_id\")\nREFERENCES \"public\".\"roster_revision\" (\"organization_id\", \"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"roster_member_organization_id_roster_revision_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "roster_member_organization_id_roster_revision_id_fkey",
+          "public",
+          "\"public\".\"roster_member\"",
+          "f",
+          "[\"organization_id\",\"roster_revision_id\"]",
+          "\"public\".\"roster_revision\"",
+          "[\"organization_id\",\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.roster_revision.roster_revision_organization_id_competitor_id_fkey",
+    "label": "Add foreign key \"roster_revision_organization_id_competitor_id_fkey\" on \"roster_revision\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "roster_revision_organization_id_competitor_id_fkey",
+        "table": "roster_revision"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"roster_revision_organization_id_competitor_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "roster_revision_organization_id_competitor_id_fkey",
+          "public",
+          "\"public\".\"roster_revision\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"roster_revision_organization_id_competitor_id_fkey\" on \"roster_revision\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"roster_revision_organization_id_competitor_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"roster_revision\"\nADD CONSTRAINT \"roster_revision_organization_id_competitor_id_fkey\"\nFOREIGN KEY (\"organization_id\", \"competitor_id\")\nREFERENCES \"public\".\"competitor\" (\"organization_id\", \"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"roster_revision_organization_id_competitor_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "roster_revision_organization_id_competitor_id_fkey",
+          "public",
+          "\"public\".\"roster_revision\"",
+          "f",
+          "[\"organization_id\",\"competitor_id\"]",
+          "\"public\".\"competitor\"",
+          "[\"organization_id\",\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.user_player_link.user_player_link_user_id_fkey",
+    "label": "Add foreign key \"user_player_link_user_id_fkey\" on \"user_player_link\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "user_player_link_user_id_fkey",
+        "table": "user_player_link"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"user_player_link_user_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "user_player_link_user_id_fkey",
+          "public",
+          "\"public\".\"user_player_link\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"user_player_link_user_id_fkey\" on \"user_player_link\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"user_player_link_user_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"user_player_link\"\nADD CONSTRAINT \"user_player_link_user_id_fkey\"\nFOREIGN KEY (\"user_id\")\nREFERENCES \"public\".\"app_user\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"user_player_link_user_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "user_player_link_user_id_fkey",
+          "public",
+          "\"public\".\"user_player_link\"",
+          "f",
+          "[\"user_id\"]",
+          "\"public\".\"app_user\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.user_player_link.user_player_link_organization_id_player_profile_id_fkey",
+    "label": "Add foreign key \"user_player_link_organization_id_player_profile_id_fkey\" on \"user_player_link\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "user_player_link_organization_id_player_profile_id_fkey",
+        "table": "user_player_link"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"user_player_link_organization_id_player_profile_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "user_player_link_organization_id_player_profile_id_fkey",
+          "public",
+          "\"public\".\"user_player_link\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"user_player_link_organization_id_player_profile_id_fkey\" on \"user_player_link\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"user_player_link_organization_id_player_profile_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"user_player_link\"\nADD CONSTRAINT \"user_player_link_organization_id_player_profile_id_fkey\"\nFOREIGN KEY (\"organization_id\", \"player_profile_id\")\nREFERENCES \"public\".\"player_profile\" (\"organization_id\", \"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"user_player_link_organization_id_player_profile_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "user_player_link_organization_id_player_profile_id_fkey",
+          "public",
+          "\"public\".\"user_player_link\"",
+          "f",
+          "[\"organization_id\",\"player_profile_id\"]",
+          "\"public\".\"player_profile\"",
+          "[\"organization_id\",\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "players.runtime_grants",
+    "label": "Grant runtime access to player tables",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "grant player table privileges",
+        "sql": "GRANT SELECT, INSERT, UPDATE, DELETE ON\n            public.club,\n            public.player_profile,\n            public.user_player_link,\n            public.guardian_consent,\n            public.competitor,\n            public.roster_revision,\n            public.roster_member\n            TO maria_tennis_runtime;"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "runtime role can access player profiles",
+        "sql": "SELECT has_table_privilege('maria_tennis_runtime', 'public.player_profile', 'SELECT')\n            AND has_table_privilege('maria_tennis_runtime', 'public.player_profile', 'INSERT')\n            AND has_table_privilege('maria_tennis_runtime', 'public.player_profile', 'UPDATE')\n            AND has_table_privilege('maria_tennis_runtime', 'public.player_profile', 'DELETE') AS \"result\""
+      }
+    ]
+  }
+]

@@ -32,6 +32,7 @@ The versions below were checked against package engine/peer metadata and the doc
 | Component | Version | Decision |
 |---|---:|---|
 | PostgreSQL | 18.7 | Pinned to the current minor release of the mature PostgreSQL 18 line. PostgreSQL 19.0 was released in November 2026, but the project avoids adopting a new database major before ORM and extension compatibility is exercised. PostgreSQL 18 remains supported through November 2030. |
+| Prisma ORM | 8.0.1 | PostgreSQL support is GA in Prisma 8. The project uses the contract workflow, generated `contract.json`/`contract.d.ts`, on-disk migrations, and the direct PostgreSQL driver. Prisma 7.10.1 was rejected because its CLI dependency tree reported four high-severity vulnerabilities. |
 | Docker image | `postgres:18.7-alpine` | Official image pinned by immutable digest. PostgreSQL 18 stores its versioned data directory under a volume mounted at `/var/lib/postgresql`, following the official image guidance. |
 | Database timezone | UTC | Persist instants consistently; the application renders `Africa/Kampala` by default. |
 | Host exposure | `127.0.0.1` only | Prevents the development database from listening on external network interfaces by default. |
@@ -41,7 +42,6 @@ The versions below were checked against package engine/peer metadata and the doc
 
 These packages are intentionally not installed by the scaffold PR:
 
-- **Prisma:** The registry reported Prisma CLI 8.0.1 while `@prisma/client` latest reported 7.10.1. The database PR must recheck that the CLI and generated client have matching supported versions before installation.
 - **Authentication:** The registry's stable `next-auth` line remains 4.24.15 while newer Auth.js documentation may describe a later release channel. The authentication PR must choose a maintained stable integration compatible with Next.js 16 and document its session/security model.
 - **shadcn/ui, React Hook Form, Zod, Recharts, and PDF tooling:** Add only in the PR that first uses each dependency, after checking current peer and runtime requirements.
 

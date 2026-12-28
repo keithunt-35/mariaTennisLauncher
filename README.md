@@ -4,7 +4,7 @@ A local-first tennis tournament management platform for administrators, official
 
 ## Current status
 
-Phase 1 foundation work is in progress. This branch contains the Next.js application scaffold, strict TypeScript configuration, Tailwind CSS, linting, formatting, Vitest, Playwright smoke coverage, and a local PostgreSQL environment. Authentication, database schema, tournament records, and other product modules are not implemented in this branch.
+Phase 1 foundation work is in progress. This branch contains the Next.js application scaffold, automated quality checks, local PostgreSQL, the initial organization/identity/competition-parent contract and migrations, least-privilege runtime database access, shared kernel types, typed application errors, structured redacted logging, correlation context, and executable module-boundary enforcement. Authentication workflows, player profiles, tournament operations, and later product modules are not implemented in this branch.
 
 See:
 
@@ -13,7 +13,9 @@ See:
 - [`DESIGN.md`](DESIGN.md) for architecture and data design;
 - [`TASKS.md`](TASKS.md) for delivery order;
 - [`ASSUMPTIONS.md`](ASSUMPTIONS.md) for approved defaults and open decisions;
-- [`docs/DEPENDENCIES.md`](docs/DEPENDENCIES.md) for the reviewed runtime and package baseline.
+- [`DATABASE.md`](DATABASE.md) for the relational contract and migration workflow;
+- [`docs/DEPENDENCIES.md`](docs/DEPENDENCIES.md) for the reviewed runtime and package baseline;
+- [`docs/OBSERVABILITY.md`](docs/OBSERVABILITY.md) for error, correlation, and logging policy.
 
 ## Requirements
 
@@ -37,11 +39,14 @@ Create your private environment file and review its local-only credentials:
 cp .env.example .env
 ```
 
-Start PostgreSQL and wait for its health check:
+Start PostgreSQL, apply migrations, and verify the contract:
 
 ```bash
 npm run db:up
 npm run db:check
+npm run db:migrate
+npm run db:verify
+npm run test:integration
 ```
 
 Useful commands:
@@ -53,7 +58,7 @@ npm run db:psql
 npm run db:down
 ```
 
-`db:down` stops the container without deleting the named data volume. The database listens only on `127.0.0.1` by default. The current `DATABASE_URL` uses the local owner role for migrations and administration; the schema PR will introduce a separate least-privilege application role. Do not commit `.env` or use the example credentials outside local development.
+`db:down` stops the container without deleting the named data volume. The database listens only on `127.0.0.1`. `DATABASE_URL` uses the non-superuser runtime role; `DIRECT_URL` is reserved for migrations and local administration. Do not commit `.env` or use the example credentials outside local development.
 
 ## Run locally
 
@@ -67,6 +72,7 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ```bash
 npm run format:check
+npm run boundaries
 npm run lint
 npm run typecheck
 npm test
@@ -97,7 +103,7 @@ Playwright checks desktop Chromium and a mobile Chrome viewport.
 
 ## Architecture boundaries
 
-Product code belongs under `src/modules/<module>` and separates domain, application, infrastructure, and presentation concerns. Domain logic must remain independent of Next.js, React, Prisma, and Auth.js. Shared presentation components belong in `src/components`; small platform utilities belong in `src/lib`.
+Product code belongs under `src/modules/<module>` and separates domain, application, infrastructure, presentation, and explicit contract concerns. Domain logic must remain independent of Next.js, React, Prisma, Auth.js, and Node runtime APIs. `npm run boundaries` enforces these dependency rules. Shared presentation components belong in `src/components`; the deliberately small shared kernel, typed application errors, and correlation-aware server logging belong in `src/lib`.
 
 ## Local defaults
 

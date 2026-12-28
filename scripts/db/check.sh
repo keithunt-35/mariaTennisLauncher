@@ -25,4 +25,13 @@ bash scripts/db/compose.sh exec -T db sh -ceu '
     --tuples-only \
     --set ON_ERROR_STOP=1 \
     --command "SELECT current_database(), current_user, current_setting('"'"'TimeZone'"'"'), current_setting('"'"'data_checksums'"'"');"
+
+  PGPASSWORD="$APP_DB_PASSWORD" psql \
+    --host 127.0.0.1 \
+    --username "$APP_DB_USER" \
+    --dbname "$POSTGRES_DB" \
+    --no-align \
+    --tuples-only \
+    --set ON_ERROR_STOP=1 \
+    --command "SELECT rolname, rolsuper, rolcreatedb, rolcreaterole, has_schema_privilege(current_user, '"'"'public'"'"', '"'"'CREATE'"'"'), has_schema_privilege(current_user, '"'"'prisma'"'"', '"'"'USAGE'"'"'), has_table_privilege(current_user, '"'"'prisma.signatures'"'"', '"'"'SELECT'"'"') FROM pg_catalog.pg_roles WHERE rolname = current_user;"
 '

@@ -62,9 +62,9 @@
 - [ ] **P1-001:** Verify current official compatibility for Node, Next.js, React, Prisma, Auth.js, Tailwind, shadcn/ui, Vitest, and Playwright; record pinned versions and ADR amendments.
 - [x] **P1-002:** Scaffold Next.js App Router with TypeScript, formatting, linting, strict compiler settings, import boundaries, and test runners.
 - [x] **P1-003:** Add Docker Compose PostgreSQL, `.env.example`, local scripts, health checks, and safe `.gitignore`.
-- [ ] **P1-004:** Establish module folders, shared kernel, application error model, logging/correlation IDs, and dependency-boundary checks.
-- [ ] **P1-005:** Implement the initial Prisma schema/migration for users, Auth.js records, organizations, memberships, roles, permissions, settings, audit, outbox, and idempotency, plus the minimal tournament, event, category, stage, and rule-revision records required as parents for Phase 2 entries. Tournament administration remains Phase 3.
-- [ ] **P1-006:** Complete tenant-isolation spike: composite tenant foreign keys and Prisma-compatible RLS decision with integration tests.
+- [x] **P1-004:** Establish module folders, shared kernel, application error model, logging/correlation IDs, and dependency-boundary checks.
+- [x] **P1-005:** Implement the initial Prisma schema/migration for users, Auth.js records, organizations, memberships, roles, permissions, settings, audit, outbox, and idempotency, plus the minimal tournament, event, category, stage, and rule-revision records required as parents for Phase 2 entries. Tournament administration remains Phase 3.
+- [x] **P1-006:** Complete tenant-isolation spike: composite tenant foreign keys and Prisma-compatible RLS decision with integration tests.
 - [ ] **P1-007:** Implement public registration, login/logout, password recovery, optional verification, secure session handling, and authentication rate limiting.
 - [ ] **P1-008:** Implement policy service, role seeding, protected layouts, active-organization resolution, and direct mutation authorization tests.
 - [ ] **P1-009:** Build responsive public, member, and admin shells with navigation, error/loading/empty states, and accessible design tokens.
@@ -95,7 +95,7 @@ Demonstrate registration, login, protected navigation, permission denial by dire
 
 ### Tasks
 
-- [ ] **P2-001:** Add player, club, privacy, guardian-consent, user-player-link, competitor, roster-revision, and roster-member schema.
+- [x] **P2-001:** Add player, club, privacy, guardian-consent, user-player-link, competitor, roster-revision, and roster-member schema.
 - [ ] **P2-002:** Implement public profile completion and self-service profile editing with privacy controls.
 - [ ] **P2-003:** Implement admin player create/search/filter/edit/activate/deactivate and duplicate review.
 - [ ] **P2-004:** Implement secure claim/link workflow for offline profiles.
