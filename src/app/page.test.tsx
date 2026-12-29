@@ -15,6 +15,9 @@ describe("HomePage", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("Foundation phase")).toBeInTheDocument();
     expect(
+      screen.getByRole("link", { name: "Open persisted demo" }),
+    ).toHaveAttribute("href", "/demo");
+    expect(
       screen.getByText(/no tournament records are shown until/i),
     ).toBeInTheDocument();
   });

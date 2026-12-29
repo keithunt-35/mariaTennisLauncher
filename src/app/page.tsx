@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 const capabilities = [
   "Tournament administration",
   "Player and member portal",
@@ -38,6 +40,12 @@ export default function HomePage() {
               spectators. The application foundation is being built from the
               approved tournament specification.
             </p>
+            <Link
+              className="mt-7 inline-flex min-h-11 items-center rounded-full bg-deep-green px-6 py-3 font-bold text-white transition-colors hover:bg-forest focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-deep-green"
+              href="/demo"
+            >
+              Open persisted demo
+            </Link>
           </div>
 
           <aside className="rounded-[2rem] border border-forest/10 bg-white/85 p-7 shadow-[0_30px_80px_-40px_rgba(5,54,39,0.45)] backdrop-blur sm:p-9">

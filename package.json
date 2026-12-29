@@ -31,6 +31,7 @@
     "db:logs": "bash scripts/db/compose.sh logs --follow db",
     "db:check": "bash scripts/db/check.sh",
     "db:psql": "bash scripts/db/psql.sh",
+    "seed:demo": "node --env-file=.env scripts/seed-development.ts",
     "boundaries": "node scripts/check-module-boundaries.mjs",
     "contract:emit": "prisma contract emit",
     "migration:check": "prisma migration check",

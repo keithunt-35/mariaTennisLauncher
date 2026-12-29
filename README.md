@@ -4,7 +4,7 @@ A local-first tennis tournament management platform for administrators, official
 
 ## Current status
 
-Phase 1 foundation work is in progress. This branch contains the Next.js application scaffold, automated quality checks, local PostgreSQL, the initial organization/identity/competition-parent contract and migrations, least-privilege runtime database access, shared kernel types, typed application errors, structured redacted logging, correlation context, and executable module-boundary enforcement. Authentication workflows, player profiles, tournament operations, and later product modules are not implemented in this branch.
+Phase 2 foundation work is in progress. The application includes the Next.js shell, automated quality checks, local PostgreSQL, organization and identity records, player profiles and privacy controls, development tournament/event records, least-privilege runtime database access, shared domain foundations, and a persisted public demo. Authentication, entries, draws, scoring, scheduling, rankings, payments, and administrative workflows remain incomplete.
 
 See:
 
@@ -59,6 +59,17 @@ npm run db:down
 ```
 
 `db:down` stops the container without deleting the named data volume. The database listens only on `127.0.0.1`. `DATABASE_URL` uses the non-superuser runtime role; `DIRECT_URL` is reserved for migrations and local administration. Do not commit `.env` or use the example credentials outside local development.
+
+## Development demo
+
+Create the clearly labelled synthetic records and start the application:
+
+```bash
+npm run seed:demo
+npm run dev
+```
+
+Open [http://localhost:3000/demo](http://localhost:3000/demo). The seed is idempotent and every displayed tournament and player is marked as development data. It does not create draws, scores, schedules, rankings, payments, or real personal information.
 
 ## Run locally
 
